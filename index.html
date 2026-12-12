@@ -380,7 +380,7 @@ const privacy=`<div class="note"><b>Sin datos identificables.</b> No escribas no
 
 /* ---------- inicio ---------- */
 function rInicio(){
- kp([[S.plans.length,'planes guardados en este navegador'],['7','recetas por tipo de alteración'],['18','ítems de la Pauta de Riesgo Biopsicosocial'],['3 × 4','matriz de objetivos (niveles × áreas)']]);
+ kp([[S.plans.length,'planes guardados en este navegador'],['7','tipos de plan según alteración'],['18','ítems de la Pauta de Riesgo Biopsicosocial'],['3 × 4','matriz de objetivos (niveles × áreas)']]);
  view.innerHTML=`
  <div class="card"><h2>¿Qué hace esta plataforma?</h2>
  <p>Acompaña a los equipos de las Modalidades de Apoyo al Desarrollo Infantil (MADIS) de APS en dos tareas:</p>
@@ -391,7 +391,7 @@ function rInicio(){
  ${privacy}
  <div class="card"><h2>Cómo leer las etiquetas</h2>
  <p>${chip('N')} regla tomada de un documento ministerial, con su fuente al lado. ${chip('D')} sugerencia de la autora; no es norma. ${chip('L')} valor que ajusta cada equipo. ${chip('I')} supuesto de cálculo cuando la norma no lo define.</p>
- <p class="sm">Elaborado como material complementario de la Jornada MADIS Chiloé 2026, a partir de la guía práctica «Receta y mapa de acción». Antes de usarlo en la gestión, verifique si su Servicio de Salud aplica lineamientos locales posteriores.</p></div>`;
+ <p class="sm">Elaborado como material complementario de la Jornada MADIS Chiloé 2026, a partir de la guía práctica de planificación de la Jornada MADIS Chiloé 2026. Antes de usarlo en la gestión, verifique si su Servicio de Salud aplica lineamientos locales posteriores.</p></div>`;
  view.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const g=b.dataset.go;if(g==='prog'){S.view='prog'}else{const p=g==='mateo'?mateo():newPlan();S.plans.unshift(p);S.act=p.id;S.view='plan'}save();render()});
 }
 
@@ -400,7 +400,7 @@ function rPlanes(){
  kp([[S.plans.length,'planes en este navegador'],[S.plans.filter(p=>chkList(p).every(x=>x[1])).length,'planes con checklist completo']]);
  view.innerHTML=`${privacy}
  <div class="row" style="margin-bottom:12px"><button class="pri" id="nP">+ Nuevo plan</button><button id="nM">Cargar ejemplo: caso Mateo (ficticio)</button></div>
- <div class="plist">${S.plans.length?S.plans.map(p=>{const E=enc(p);return `<div class="it">${p.rec?recB(p.rec):'<span class="rec" style="background:var(--mut)">?</span>'}<div class="t"><b>${esc(p.cod||'Sin código')}</b> · ${p.rec?esc(REC[p.rec].n):'sin receta'}${p.edad!==''?` · ${esc(p.edad)} meses`:''}<div class="sm">${E&&E.e&&E.e.ok?`${E.e.sesTxt||E.e.ses} sesiones · ${E.e.plazo} meses · `:''}inicio ${fdate(p.inicio)} · paso ${p.step} de 6</div></div><button data-o="${p.id}" class="sec">Abrir</button><button data-d="${p.id}">Duplicar</button><button data-x="${p.id}" class="del" aria-label="Eliminar">✕</button></div>`}).join(''):'<p class="sm">Aún no hay planes. Crea uno nuevo o carga el ejemplo.</p>'}</div>`;
+ <div class="plist">${S.plans.length?S.plans.map(p=>{const E=enc(p);return `<div class="it">${p.rec?recB(p.rec):'<span class="rec" style="background:var(--mut)">?</span>'}<div class="t"><b>${esc(p.cod||'Sin código')}</b> · ${p.rec?esc(REC[p.rec].n):'sin tipo de plan'}${p.edad!==''?` · ${esc(p.edad)} meses`:''}<div class="sm">${E&&E.e&&E.e.ok?`${E.e.sesTxt||E.e.ses} sesiones · ${E.e.plazo} meses · `:''}inicio ${fdate(p.inicio)} · paso ${p.step} de 6</div></div><button data-o="${p.id}" class="sec">Abrir</button><button data-d="${p.id}">Duplicar</button><button data-x="${p.id}" class="del" aria-label="Eliminar">✕</button></div>`}).join(''):'<p class="sm">Aún no hay planes. Crea uno nuevo o carga el ejemplo.</p>'}</div>`;
  $('#nP').onclick=()=>{const p=newPlan();S.plans.unshift(p);S.act=p.id;S.view='plan';save();render()};
  $('#nM').onclick=()=>{const p=mateo();S.plans.unshift(p);S.act=p.id;S.view='plan';save();render()};
  view.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{S.act=b.dataset.o;S.view='plan';save();render()});
@@ -414,7 +414,7 @@ function stepDone(p,i){const E=enc(p);
  return [!!(p.rec&&p.edad!==''&&p.inicio),true,!!(E&&E.e&&E.e.ok),cover(p).all,(p.der.length>0||p.sinDer)&&!!p.reev.fecha,chkList(p).every(x=>x[1])][i-1]}
 function rPlan(){
  const p=cur(),E=enc(p),c=cover(p);
- kp([[p.rec?`${p.rec} · ${REC[p.rec].n.split(' ')[0]}`:'—','receta'],[E&&E.e&&E.e.ok?(E.e.sesTxt||E.e.ses):'—','sesiones del plan'],[E&&E.e&&E.e.ok?E.e.plazo+' meses':'—','plazo máximo'],[p.prb.filter(Boolean).length,'ítems PRB presentes',p.prb.some(Boolean)?'bad':''],[`${c.nN}/3 · ${c.nA}/4`,'niveles · áreas con objetivo',c.all?'':'bad']]);
+ kp([[p.rec?`${p.rec} · ${REC[p.rec].n.split(' ')[0]}`:'—','tipo de plan'],[E&&E.e&&E.e.ok?(E.e.sesTxt||E.e.ses):'—','sesiones del plan'],[E&&E.e&&E.e.ok?E.e.plazo+' meses':'—','plazo máximo'],[p.prb.filter(Boolean).length,'ítems PRB presentes',p.prb.some(Boolean)?'bad':''],[`${c.nN}/3 · ${c.nA}/4`,'niveles · áreas con objetivo',c.all?'':'bad']]);
  const st=`<div class="steps noprint" role="list">${STEPS.map((s,i)=>`<button data-s="${i+1}" ${p.step===i+1?'aria-current="step"':''} class="${stepDone(p,i+1)?'done':''}">${i+1}. ${s}</button>`).join('')}</div>`;
  const body=[s1,s2,s3,s4,s5,s6][p.step-1](p,E);
  view.innerHTML=`<div class="row noprint" style="margin-bottom:10px"><button id="back">← Mis planes</button><span class="sm">Plan <b>${esc(p.cod||'sin código')}</b> · se guarda automáticamente en este navegador</span></div>${st}${body}
@@ -449,7 +449,7 @@ function s1(p){
   <label class="f">Instrumento y fecha de la evaluación<input data-f="instr" value="${esc(p.instr)}" placeholder="Ej.: TEPSI, control 24 meses"></label>
   <label class="f">Profesional de referencia (cargo)<input data-f="ref" value="${esc(p.ref)}" placeholder="Ej.: Educadora de párvulos"></label>
  </div>
- <h3>Receta: ¿por qué ingresa?</h3>
+ <h3>Tipo de plan: ¿por qué ingresa?</h3>
  <div class="recs">${Object.entries(REC).map(([k,r])=>`<label><input type="radio" name="rec" value="${k}" data-f="rec" data-r ${p.rec===k?'checked':''}>${recB(k)}<span><b>${r.n}</b><br><span class="sm">${r.d}</span></span></label>`).join('')}</div>
  ${p.rec==='F'?`<div class="grid" style="margin-top:12px"><label class="f">Situación TEA${sel('tea',[['sospecha','Sospecha (M-CHAT-R/F positivo)'],['dx','Diagnóstico confirmado']],p.tea)}</label>${p.tea==='sospecha'?`<label class="f">Categoría actual del DSM${sel('dsm',[['normal','Normal'],['rezago','Normal con rezago'],['riesgo','Riesgo'],['retraso','Retraso']],p.dsm)}</label>`:''}</div>`:''}
  ${['E','G'].includes(p.rec)||(p.rec==='F'&&p.tea==='dx')?`<div class="grid" style="margin-top:12px"><label class="f">Funcionamiento${sel('sev',[['leve','Leve'],['mod','Moderado'],['sev','Severo o NANEAS de mediana/alta complejidad']],p.sev)}</label><label class="f" style="flex-direction:row;align-items:center;gap:8px;margin-top:22px"><input type="checkbox" data-f="otro" data-r ${p.otro?'checked':''}> Ya recibe TO, fono o kine en otro dispositivo</label></div>`:''}
@@ -466,7 +466,7 @@ function s2(p){
  const n=p.prb.filter(Boolean).length;
  return `<div class="card"><h2>2. Pauta de Riesgo Biopsicosocial (PRB)</h2>
  ${srcL('N',`Paráfrasis de los 18 ítems. Si hay uno o más presentes, derivar al Coordinador Comunal Chile Crece Contigo; cada ítem se asocia a acciones mínimas en la modalidad y en la red, y se ingresa al SRDM para activar las alertas de vulnerabilidad (${MADID}, Anexo 3, p. 97). En MADID es requisito aplicarla en la etapa 1 (p. 50).`)}
- ${srcL('D','Las acciones en MADIS y en la red bajo cada ítem marcado son sugerencias de la guía «Receta y mapa de acción»; ajústelas a la oferta comunal real.')}
+ ${srcL('D','Las acciones en MADIS y en la red bajo cada ítem marcado son sugerencias de la guía práctica de planificación de la Jornada MADIS Chiloé 2026; ajústelas a la oferta comunal real.')}
  <div class="prb" style="margin-top:10px">${PRB.map((it,i)=>`<label><input type="checkbox" data-f="prb.${i}" data-r ${p.prb[i]?'checked':''}><span class="num">${i+1}</span><span>${it[0]}${p.prb[i]?`<div class="act"><b>En MADIS:</b> ${it[1]}<br><b>Red:</b> ${it[2]}</div>`:''}</span></label>`).join('')}</div>
  ${n?`<div class="note" style="margin-top:12px"><b>${n} ítem(s) presente(s).</b> ${chip('N')}Derivar al Coordinador Comunal ChCC y registrar en SRDM para activar las alertas (${MADID}, Anexo 3). Las alertas pueden quedar resuelta, no resuelta, no corresponde o en monitoreo (${REDES}, p. 71).${p.prb[16]||p.prb[17]?`<br>${chip('N')}Funcionarios y profesionales de salud tienen obligación de denunciar (Código Procesal Penal, art. 175). Siga el protocolo del establecimiento.`:''}${p.prb[7]||p.prb[8]?`<br>${chip('N')}E2P: zona de monitoreo → consejería, psicoeducación o talleres y nueva evaluación en un plazo máximo de 6 meses; zona de riesgo → intervención especializada (Gómez y Contreras, 2019, pp. 86-87).`:''}</div>
  <button class="sec" id="addSug">Agregar estas acciones a las derivaciones del paso 5</button>`:'<p class="note ok">Sin ítems marcados.</p>'}
@@ -484,7 +484,7 @@ function sugDer(p){const s=[];
 document.addEventListener('click',ev=>{if(ev.target.id!=='addSug')return;const p=cur();const have=new Set(p.der.map(d=>d.motivo));let k=0;for(const [a,m] of sugDer(p))if(!have.has(m)){p.der.push({a,motivo:m,fecha:'',estado:'Pendiente'});k++}save();toast(k?`${k} derivación(es) agregadas al paso 5.`:'Ya estaban agregadas.')});
 
 function s3(p,E){
- if(!E)return `<div class="note">Completa la receta y la edad en el paso 1.</div>`;
+ if(!E)return `<div class="note">Completa el tipo de plan y la edad en el paso 1.</div>`;
  const W=E.warn.map(([k,t])=>`<div class="note">${chip(k)}${t}</div>`).join('');
  if(!E.e||!E.e.ok)return `<div class="card"><h2>3. Encuadre</h2>${W}</div>`;
  const e=E.e,cal=sessions(p,E);
@@ -604,7 +604,7 @@ function s6(p,E){
  <div class="card doc" id="doc">
  <h2>Plan de intervención MADIS</h2><div class="sm">Código ${esc(p.cod||'—')} · generado ${fdate(iso(new Date()))} con Planes MADIS APS</div>
  <h3>Identificación (sin datos personales)</h3>
- <div class="meta"><div><b>Edad al ingreso:</b> ${esc(p.edad)} meses</div><div><b>Receta:</b> ${p.rec?p.rec+' · '+esc(REC[p.rec].n):'—'}</div><div><b>Instrumento:</b> ${esc(p.instr||'—')}</div><div><b>Áreas:</b> ${esc(p.areas.join(', ')||'—')}</div><div><b>Modalidad:</b> ${esc(MODS.find(x=>x[0]===p.mod)?.[1]||'')}</div><div><b>Profesional de referencia:</b> ${esc(p.ref||'—')}</div><div><b>Nombre y RUT:</b> ______________________</div></div>
+ <div class="meta"><div><b>Edad al ingreso:</b> ${esc(p.edad)} meses</div><div><b>Tipo de plan:</b> ${p.rec?p.rec+' · '+esc(REC[p.rec].n):'—'}</div><div><b>Instrumento:</b> ${esc(p.instr||'—')}</div><div><b>Áreas:</b> ${esc(p.areas.join(', ')||'—')}</div><div><b>Modalidad:</b> ${esc(MODS.find(x=>x[0]===p.mod)?.[1]||'')}</div><div><b>Profesional de referencia:</b> ${esc(p.ref||'—')}</div><div><b>Nombre y RUT:</b> ______________________</div></div>
  <p><b>Hipótesis diagnóstica:</b> ${esc(p.hip||'—')}</p>
  <p><b>Ítems PRB presentes:</b> ${p.prb.map((v,i)=>v?i+1:null).filter(Boolean).join(', ')||'ninguno'}</p>
  <h3>Encuadre</h3>
