@@ -9,6 +9,6 @@ Cada regla muestra su fuente y su tipo: Norma, Propuesta docente, Parámetro loc
 
 **Privacidad:** no pide ni envía datos; todo queda en el navegador (localStorage). No ingrese datos identificables de pacientes (Ley 20.584).
 
-Sitio: https://gestion-e-innovacion-en-salud.github.io/PlanesMADIS/
+Sitio: https://gestion-e-innovacion-en-salud.github.io/Planes-MADIS/
 
 © 2026 Dayann Martínez Santana, Escuela de Enfermería UC. Licencia [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/).
