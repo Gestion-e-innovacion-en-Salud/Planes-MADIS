@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Planes MADIS APS</title>
+<meta name="description" content="Plataforma web para que los equipos MADIS de APS elaboren planes de intervención integrales y programen sesiones y horas según la concentración de las Orientaciones Técnicas y la canasta de prestaciones Chile Crece Contigo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1726);--ink:light-dark(#1b2a3d,#e3ebf5);--mut:light-dark(#4f627a,#9fb2c9);--band:light-dark(#1f3a5f,#0f2038);--teal:light-dark(#3e7cb1,#7fb2e0);--och:light-dark(#e4572e,#f08a6a);--ochs:light-dark(#fde6df,#3d2017);--line:light-dark(#d6e0ec,#263a55);--soft:light-dark(#eef3f9,#15243a);--rust:light-dark(#c2410c,#f59e7a);--kpb:light-dark(#284873,#18304f);--kpl:light-dark(#3b5c88,#2b4669);--hs:#c6d6ea;--onoch:light-dark(#fff,#2a0f06);--ok:light-dark(#2f7d4f,#7fd1a0);--oks:light-dark(#e3f3e9,#123323)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Roboto,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Roboto,system-ui,sans-serif;font-weight:700;line-height:1.15;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 14px;min-height:40px}
+button.pri{background:var(--och);border-color:var(--och);color:var(--onoch);font-weight:700}
+button.sec{color:var(--teal);font-weight:700;border-color:var(--teal)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--och);outline-offset:1px}
+.wrap{max-width:1280px;margin:0 auto;padding:0 18px}.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header{background:var(--band);color:#f1f6f4;padding:26px 0 0}
+header h1{font-size:clamp(28px,4vw,42px)}
+header p{margin:6px 0 0;color:var(--hs);max-width:84ch}
+.cite{font-size:14px;margin-top:12px!important;padding:10px 14px;border-left:3px solid var(--och);background:rgba(255,255,255,.06);border-radius:4px}
+.cite a{color:#fff}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--kpl);margin-top:22px;border-radius:12px 12px 0 0;overflow:hidden}
+.kp div{background:var(--kpb);padding:14px 16px}
+.kp b{display:block;font:700 clamp(22px,2.6vw,32px)/1.1 Roboto,sans-serif;color:#fff}
+.kp span{font-size:13px;color:var(--hs)}
+.kp .bad b{color:#f2b766}
+.tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:-6px;padding-bottom:4px}
+.tools button{background:transparent;color:#f1f6f4;border-color:var(--kpl)}
+.tools button.pri{background:var(--och);border-color:var(--och);color:var(--onoch)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px}
+nav button{flex:none;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:10px 12px;color:var(--mut)}
+nav button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--och);font-weight:700}
+
+main{padding:18px 0 40px}
+.note{background:var(--ochs);border-left:4px solid var(--och);padding:10px 14px;border-radius:6px;margin:0 0 14px;font-size:15px}
+.note.ok{background:var(--soft);border-left-color:var(--teal)}
+.note.good{background:var(--oks);border-left-color:var(--ok)}
+.card{border:1px solid var(--line);border-radius:12px;margin:0 0 14px;padding:16px 18px;background:var(--bg)}
+.card h2{font-size:22px;margin-bottom:6px}
+.card h3{font-size:17px;margin:14px 0 6px}
+details.blk{border:1px solid var(--line);border-radius:12px;margin:0 0 14px}
+details.blk>summary{cursor:pointer;padding:14px 18px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;list-style:none}
+details.blk>summary::-webkit-details-marker{display:none}
+details.blk>summary h2{font-size:20px}
+details.blk>summary::before{content:"▸";color:var(--teal);font-size:18px}
+details.blk[open]>summary::before{content:"▾"}
+.in{padding:0 18px 18px}
+.sm{font-size:14px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px 14px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mut)}
+input,select,textarea{border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:7px 8px;min-height:38px;font-size:16px}
+textarea{width:100%;min-height:64px;resize:vertical}
+input[type=number]{width:100%;text-align:right}
+input[type=checkbox],input[type=radio]{width:20px;height:20px;min-height:0;accent-color:var(--teal);flex:none}
+.need{background:var(--ochs);border-color:var(--och)}
+table{border-collapse:collapse;width:100%}
+th,td{border-bottom:1px solid var(--line);padding:6px 6px;vertical-align:top;text-align:left}
+th{font-size:13px;color:var(--mut);font-weight:700;background:var(--soft)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.h{font-weight:700}
+tr.tot td{font-weight:700;background:var(--soft)}
+.chip{display:inline-block;font-size:11px;font-weight:700;border-radius:20px;padding:1px 8px;margin-right:4px;white-space:nowrap;vertical-align:1px}
+.chip.N{background:var(--teal);color:var(--bg)}.chip.D{background:var(--och);color:var(--onoch)}.chip.L{background:var(--mut);color:var(--bg)}.chip.I{background:transparent;border:1px solid var(--mut);color:var(--mut)}
+.src{font-size:12.5px;line-height:1.35;color:var(--mut);margin-top:4px}
+.rule{display:grid;grid-template-columns:minmax(150px,230px) 1fr;gap:4px 14px;padding:8px 0;border-bottom:1px solid var(--line)}
+.rule b{font-weight:700}
+.rec{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-weight:700;font-size:14px;color:#fff;flex:none}
+.recs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.recs label{position:relative;display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer}
+.recs label:has(input:checked){border-color:var(--och);box-shadow:0 0 0 2px var(--och) inset}
+.recs input{position:absolute;opacity:0;pointer-events:none}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.steps button{border-radius:20px;padding:6px 14px;min-height:36px;font-size:15px}
+.steps button[aria-current=step]{background:var(--teal);border-color:var(--teal);color:var(--bg);font-weight:700}
+.steps button.done::after{content:" ✓";color:var(--ok);font-weight:700}
+.steps button[aria-current=step].done::after{color:var(--bg)}
+.nav2{display:flex;justify-content:space-between;gap:8px;margin-top:6px}
+.prb{display:grid;gap:0}
+.prb label{display:flex;gap:10px;align-items:flex-start;padding:7px 4px;border-bottom:1px solid var(--line);font-size:15px}
+.prb label span.num{font-weight:700;color:var(--mut);width:24px;flex:none;text-align:right}
+.act{margin:4px 0 0 34px;font-size:14px}
+.mx th,.mx td{text-align:center;vertical-align:middle}
+.mx td.y{background:var(--oks);color:var(--ok);font-weight:700}
+.mx td.no{color:var(--mut)}
+.obj{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;display:grid;gap:8px}
+.obj .hd{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.obj .hd select{flex:1 1 160px}
+.obj .g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.del{border:0;min-height:32px;padding:2px 8px;color:var(--mut);background:none}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.ex button{font-size:13px;min-height:30px;padding:3px 10px;border-radius:16px;color:var(--teal)}
+.chk{list-style:none;padding:0;margin:0;display:grid;gap:4px}
+.chk li{display:flex;gap:8px;align-items:flex-start}
+.chk li::before{content:"○";color:var(--och);font-weight:700;width:18px;flex:none}
+.chk li.ok::before{content:"✓";color:var(--ok)}
+.plist{display:grid;gap:8px}
+.plist .it{display:flex;flex-wrap:wrap;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.plist .it .t{flex:1 1 240px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cal td{font-size:14px}
+.pill{display:inline-block;font-size:12px;border-radius:12px;padding:1px 8px;background:var(--soft);color:var(--ink)}
+.pill.i{background:var(--teal);color:var(--bg)}
+.doc h2{font-size:22px;margin:0 0 4px}.doc h3{font-size:16px;margin:16px 0 6px;color:var(--band)}
+.doc table{font-size:14px}
+.doc .meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:6px 14px;font-size:14px}
+.sig{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:30px;margin-top:40px;font-size:13px}
+.sig div{border-top:1px solid var(--ink);padding-top:4px}
+.dlg{position:fixed;inset:0;background:rgba(5,20,22,.55);display:none;align-items:flex-start;justify-content:center;padding:4vh 12px;z-index:20;overflow:auto}
+.dlg.on{display:flex}
+.box{background:var(--bg);border-radius:14px;max-width:780px;width:100%;padding:22px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.box h2{font-size:24px;margin-bottom:10px}.box h3{font-size:17px;margin:16px 0 6px}
+.box textarea{height:150px;font:13px/1.4 ui-monospace,monospace;background:var(--soft)}
+.box .x{float:right}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--band);color:#fff;padding:10px 16px;border-radius:8px;display:none;z-index:30;max-width:90vw}
+footer{border-top:1px solid var(--line);padding:22px 0 40px;font-size:14px;color:var(--mut)}
+footer h2{font-size:18px;color:var(--ink);margin-bottom:8px}
+footer li{margin-bottom:4px}
+@media(max-width:640px){.rule{grid-template-columns:1fr}table{font-size:13px}}
+@media print{
+ :root{color-scheme:light}
+ header,nav,footer,.noprint,.steps,.nav2,#toast,.dlg{display:none!important}
+ body{font-size:12px}main{padding:0}.card{border:0;padding:0}
+ .doc h3{break-after:avoid}.doc tr{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div class="tools"><button id="bExp" class="pri">Exportar y respaldar</button><button id="bHow">Cómo se calcula</button></div>
+  <h1>Planes MADIS en APS</h1>
+  <p id="sub">Asistente para elaborar planes de intervención integrales y programar sesiones y horas de las Modalidades de Apoyo al Desarrollo Infantil.</p>
+  <p class="cite"><b>Cómo citar:</b> <a href="https://enfermeria.uc.cl/personas/dayann-martinez-santana/" target="_blank" rel="noopener">Martínez-Santana, D.</a> (2026). <i>Planes MADIS APS</i> [Plataforma web]. https://gestion-e-innovacion-en-salud.github.io/PlanesMADIS/. Licencia <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.es">CC BY-NC-ND 4.0</a>.<br><b>Más información, mejoras y sugerencias:</b> <a href="mailto:dcmartin@uc.cl">dcmartin@uc.cl</a><br><b>Autora:</b> <a href="https://enfermeria.uc.cl/personas/dayann-martinez-santana/" target="_blank" rel="noopener">Dayann Martínez Santana</a> – Escuela de Enfermería UC</p>
+  <div class="kp" id="kp"></div>
+ </div>
+</header>
+<nav><div class="wrap" id="tabs" role="tablist"></div></nav>
+<main><div class="wrap" id="view"></div></main>
+<div class="dlg" id="dlg" role="dialog" aria-modal="true"><div class="box" id="dbox"></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<footer><div class="wrap">
+ <h2>Fuentes y tipo de valor</h2>
+ <p><span class="chip N">Norma</span> valor o regla tomada de un documento ministerial (paráfrasis; las citas textuales van entre comillas). <span class="chip D">Propuesta docente</span> sugerencia de la autora para ordenar el trabajo; no es norma y cada equipo debe adaptarla. <span class="chip L">Parámetro local</span> valor que cada equipo ajusta a su realidad. <span class="chip I">Interpretación</span> supuesto necesario para calcular cuando la norma no lo define.</p>
+ <ul>
+  <li>Chile Crece Contigo (2013). <i>Orientaciones técnicas para las modalidades de apoyo al desarrollo infantil: guía para los equipos locales</i>. MIDESO/MINSAL. Cap. IV, pp. 52-54 (aspectos administrativos); p. 65 (registro del plan); cap. V, pp. 67-71 (fases de la intervención).</li>
+  <li>MIDESO, Chile Crece Contigo (2021). <i>Orientaciones Técnicas Modalidad de Apoyo al Desarrollo Infantil para Niños y Niñas con Discapacidad (MADID)</i>. Pp. 42-43 (prioridad y exclusión); pp. 49-56 (evaluación y plan, §3.1 matriz de objetivos); Fig. 11, p. 61; pp. 62-63 (tipos de sesión); pp. 66-68 (egreso); Anexo 2 (rescate, p. 96); Anexo 3 (Pauta de Riesgo Biopsicosocial, p. 97).</li>
+  <li>MIDESO, Chile Crece Contigo (2024). <i>Catálogo de Prestaciones 2024-2025 PADBP-PARN-PASMI</i>. Componente V, pp. 35-48; VDI riesgo biopsicosocial, p. 32; Nadie es Perfecto, p. 33.</li>
+  <li>MIDESO, Chile Crece Contigo. <i>Orientaciones técnicas para la gestión de redes comunales Chile Crece Contigo</i>. Gestión de casos y SRDM, pp. 58-61 y 71.</li>
+  <li>Chile Crece Contigo. <i>Nadie es Perfecto: Manual del Facilitador</i>. P. 12 (6 a 8 sesiones de cerca de 120 minutos); grupos de 6 a 12 participantes (p. 80 del PDF).</li>
+  <li>Gómez, E. y Contreras, L. (2019). <i>Manual Escala de Parentalidad Positiva E2P v.2</i>. Fundación Ideas para la Infancia. Pp. 86-87.</li>
+  <li>Ley 20.584 (2012), arts. 12 y 13: la información de la ficha clínica es dato sensible y reservado. Código Procesal Penal, art. 175: obligación de denunciar.</li>
+ </ul>
+ <p><b>Privacidad.</b> Esta plataforma no pide ni envía datos: todo se guarda solo en este navegador. No escribas nombres, RUT, direcciones, fechas de nacimiento ni otros datos que identifiquen al niño, la niña o su familia. Usa un código interno y registra el plan oficial en la ficha clínica y en el SRDM.</p>
+ <p>Planes MADIS en APS © 2026 por Dayann Martínez Santana tiene licencia CC BY-NC-ND 4.0. Para ver una copia de esta licencia, visite <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/">https://creativecommons.org/licenses/by-nc-nd/4.0/</a></p>
+</div></footer>
+
+<script>
+{
+/* ================= utilidades ================= */
+const KEY='madis-planes-v1';
+const $=s=>document.querySelector(s);
+const view=$('#view');
+const uid=()=>'p'+Math.random().toString(36).slice(2,9);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const x=parseFloat(String(v??'').replace(',','.'));return isFinite(x)?x:0};
+const f0=n=>Math.round(n).toLocaleString('es-CL');
+const f1=n=>(Math.round(n*10)/10).toLocaleString('es-CL',{maximumFractionDigits:1});
+const f2=n=>(Math.round(n*100)/100).toLocaleString('es-CL',{minimumFractionDigits:2,maximumFractionDigits:2});
+const chip=k=>`<span class="chip ${k}">${{N:'Norma',D:'Propuesta docente',L:'Parámetro local',I:'Interpretación'}[k]}</span>`;
+const srcL=(k,t)=>`<div class="src">${chip(k)}${t}</div>`;
+let tt=0;const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',4200)};
+const RUT=/\b\d{1,2}\.?\d{3}\.?\d{3}\s*-\s*[\dkK]\b/;
+const iso=d=>d.toISOString().slice(0,10);
+const fdate=s=>{if(!s)return '';const [y,m,d]=s.split('-');return `${d}-${m}-${y}`};
+const addDays=(s,n)=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+Math.round(n));return d};
+const weekday=d=>{const w=d.getDay();if(w===6)d.setDate(d.getDate()+2);if(w===0)d.setDate(d.getDate()+1);return d};
+
+/* ================= fuentes ================= */
+const OT13='ChCC (2013). OT Modalidades de Apoyo al Desarrollo Infantil';
+const MADID='MIDESO (2021). OT MADID';
+const CAT='MIDESO (2024). Catálogo de Prestaciones ChCC 2024-2025';
+const REDES='MIDESO. OT Gestión de Redes ChCC';
+const NEPM='ChCC. Manual del Facilitador Nadie es Perfecto';
+
+/* ================= recetas ================= */
+const REC={
+ A:{n:'Normal con rezago',d:'Puntaje total normal, pero no logra todas las habilidades esperables. Menores de 4 años.',c:'#3e7cb1'},
+ B:{n:'Riesgo biopsicosocial',d:'Factores de riesgo detectados en control de salud. Menores de 3 años.',c:'#e4572e'},
+ C:{n:'Riesgo (déficit)',d:'EEDP o TEPSI en categoría riesgo. Menores de 5 años.',c:'#b7791f'},
+ D:{n:'Retraso (déficit)',d:'EEDP o TEPSI en categoría retraso. Menores de 5 años. Médico en paralelo.',c:'#c2410c'},
+ E:{n:'Discapacidad · MADID',d:'Discapacidad o condición asociada, funcionamiento leve o moderado.',c:'#1f3a5f'},
+ F:{n:'TEA: sospecha o diagnóstico',d:'M-CHAT-R/F positivo o diagnóstico confirmado.',c:'#7a4b94'},
+ G:{n:'Síndrome de Down',d:'Diagnóstico con contrarreferencia hospitalaria.',c:'#2a7f74'}};
+const recB=k=>`<span class="rec" style="background:${REC[k].c}">${k}</span>`;
+const AREAS=['Lenguaje','Motor grueso','Coordinación / motor fino','Socioemocional','Cognitivo','Alimentación','Sensorial / regulación'];
+const MODS=[['sala','Sala de estimulación'],['itin','Servicio itinerante'],['dom','Atención domiciliaria']];
+
+/* ===== reglas de concentración (compartidas por el plan y la programación) =====
+   cat: normal | rezago | bps | riesgo | retraso | madL | madM ; band: 0 (0-11 m) 1 (12-23 m) 2 (24-59 m) */
+function base(cat,band,mod){
+ const p53=`${OT13}, cap. IV, p. 53 (sala de estimulación)`,p54=`${OT13}, cap. IV, p. 54 (${mod==='itin'?'servicio itinerante':'atención domiciliaria'})`;
+ const r={cat,mod,ses:0,plazo:0,frec:'',tipo:'',rend:'',src:'',months:null,m1:0,first:false,ok:true,extra:[]};
+ if(cat==='madL'||cat==='madM'){
+  const L=cat==='madL',y=band===0;
+  Object.assign(r,{ses:L?(y?24:48):(y?60:72),plazo:L?(y?3:6):(y?5:6),frec:L?'1 a 2 veces por semana':'Al menos 2 veces por semana',
+   tipo:L?'Primer mes individual; luego intercalar con grupal. Presencial con algunas sesiones online.':'Primer mes individual; luego evaluar incorporación de sesiones grupales. Presencial con algunas sesiones online.',
+   rend:'Individual: 45 a 60 min por profesional. Grupal (2 a 4 niños): 60 min por profesional. Taller parental: 60 a 90 min.',
+   src:`${MADID}, Fig. 11, p. 61; tipos de sesión, pp. 62-63`,m1:1});
+  r.mod='madid';return r;}
+ if(cat==='normal'){
+  if(mod==='dom'){r.ok=false;r.src=p54;r.tipo='No corresponde atender este grupo en domicilio.';return r}
+  Object.assign(r,{ses:mod==='sala'?3:3,plazo:3,frec:'1 a 2 sesiones al mes',tipo:'Atención grupal (no dar atención individual).',rend:'Grupal: 1 por hora',src:mod==='sala'?p53:p54});
+  r.sesTxt='1 a 3';return r;}
+ if(cat==='rezago'||cat==='bps'){
+  if(mod==='sala')Object.assign(r,{ses:5,plazo:2,frec:'2 a 4 sesiones al mes',tipo:'Siempre iniciar con atención individual; luego individual alternada con grupal.',rend:'Individual: 2 por hora. Grupal: 1 por hora.',src:p53});
+  if(mod==='itin')Object.assign(r,{ses:5,plazo:3,frec:'2 a 4 sesiones al mes',tipo:'Siempre iniciar con atención individual; luego individuales alternadas con grupales.',rend:'Individual: 2 por hora. Grupal: 1 por hora.',src:p54});
+  if(mod==='dom')Object.assign(r,{ses:5,plazo:2,frec:'2 a 4 sesiones al mes',tipo:'Individuales.',rend:'1 por hora.',src:p54});
+  r.first=true;return r;}
+ const R=cat==='riesgo';
+ if(mod==='sala'){
+  Object.assign(r,{ses:R?[8,10,14][band]:[12,16,20][band],plazo:R?[2,3,4][band]:[2,4,6][band],
+   frec:R?'Mes 1: 1 por semana · mes 2: 1 por semana · del tercer al cuarto mes: 2 al mes':'Mes 1: 2 por semana · mes 2: 1 por semana · del tercer al sexto mes: 2 al mes',
+   tipo:'Atención individual el primer mes; luego individual alternada con grupal.',rend:'Individual: 2 por hora. Grupal: 1 por hora.',src:p53,m1:R?4:8});
+  const mo=[r.m1,4];let left=r.ses-r.m1-4;const rest=Math.max(0,r.plazo-2);
+  for(let i=0;i<rest;i++){const v=Math.round(left/(rest-i));mo.push(v);left-=v}
+  r.months=mo.slice(0,r.plazo);
+  const pat=r.months.reduce((a,b)=>a+b,0);
+  if(R&&band===2)r.extra.push(['I','El patrón de frecuencia de la OT 2013 (1 + 1 por semana y luego 2 al mes) suma 12 sesiones en 4 meses, pero la misma tabla fija 14. La plataforma reparte las 2 sesiones restantes en los meses 3 y 4.']);
+  if(pat!==r.ses)r.months[r.months.length-1]+=r.ses-pat;
+ }else if(mod==='itin'){
+  Object.assign(r,{ses:R?10:20,plazo:5,frec:R?'2 a 4 sesiones al mes':'4 a 8 sesiones al mes',tipo:'Siempre iniciar con atención individual; luego individuales alternadas con grupales.',rend:'Individual: 2 por hora. Grupal: 1 por hora.',src:p54});
+ }else{
+  Object.assign(r,{ses:R?10:20,plazo:R?3:5,frec:'4 a 8 sesiones al mes',tipo:'Individuales.',rend:'1 por hora.',src:p54});
+ }
+ r.first=true;return r;
+}
+const bandOf=m=>m<12?0:m<24?1:2;
+
+/* ===== Pauta de Riesgo Biopsicosocial (OT MADID, Anexo 3, p. 97) =====
+   texto del ítem: paráfrasis breve; acción y red: propuesta docente (guía "Receta y mapa de acción") */
+const PRB=[
+ ['Sin control de salud al día.','Recordar y agendar el control en la sesión.','Sector o equipo de cabecera.'],
+ ['Múltiples consultas en SAPU, otro centro de salud u hospital.','Explorar motivos de consulta con la familia.','Sector o equipo de cabecera; médico APS.'],
+ ['Hospitalización anterior de mediana o larga estadía.','Ajustar objetivos a la historia médica; pedir epicrisis.','Médico APS; programa NANEAS si corresponde.'],
+ ['Condición médica de base (síndromes genéticos, parálisis cerebral, patologías del SNC, otras).','Evaluar si corresponde MADID (prioridad 1) o especialidad.','Médico APS; NANEAS; especialidad o MADID.'],
+ ['Madre o padre adolescente.','Material visual y lenguaje simple.','Red ampliada ChCC; acceso preferente a oferta.'],
+ ['Madre con escolaridad menor a octavo básico.','Material visual y lenguaje simple.','Red ampliada: nivelación de estudios.'],
+ ['Madre con escala de Edimburgo alterada.','Sesiones individuales; foco en bienestar de la cuidadora.','Equipo de cabecera y salud mental APS.'],
+ ['Díada con escala de apego alterada.','Sensibilidad parental, modelaje o video-feedback; aplicar E2P.','Equipo psicosocial; OLN.'],
+ ['Cuidador/a con conductas sugerentes de negligencia o escasa respuesta a las necesidades.','Sensibilidad parental; aplicar E2P.','Equipo psicosocial; OLN.'],
+ ['Familia monoparental sin red de apoyo familiar o social.','Itinerante, domicilio o telemático; horario según turnos.','PFM u OLN; jardín o sala cuna; organizaciones locales.'],
+ ['Trastorno de salud mental en uno o ambos cuidadores (depresión, consumo, otros).','Foco en bienestar del cuidador; ajustar frecuencia.','Salud mental APS.'],
+ ['Hermano/a con medidas de protección sentenciadas (cambio de cuidador, institucionalización o adopción).','Priorizar seguimiento de asistencia.','OLN; programas de protección.'],
+ ['Padre, madre o cuidador principal privado de libertad.','Incluir a los cuidadores reales en el plan.','OLN; red ampliada.'],
+ ['Niño/a en residencia o en familia de acogida transitoria.','Trabajar con el educador/a de trato directo o la familia de acogida.','Residencia o programa de acogida; OLN.'],
+ ['Contexto con bajas condiciones para el cuidado (cambios de domicilio, hacinamiento, pobreza extrema, otros).','Actividades con lo que hay en casa.','PFM u OLN; red ampliada (vivienda, protección social).'],
+ ['Aislamiento social significativo o zona de alta dispersión geográfica.','Itinerante, domicilio o telemático; agendar según barcaza y turnos.','PFM u OLN; posta rural; organizaciones locales.'],
+ ['Violencia intrafamiliar o niño/a testigo de violencia.','Priorizar la seguridad del niño/a; no confrontar.','Denuncia y medida de protección según protocolo local; OLN.'],
+ ['Maltrato físico o abuso sexual.','Priorizar la seguridad del niño/a; no confrontar.','Denuncia (CPP art. 175) y medida de protección según protocolo local; OLN.']];
+
+/* ===== matriz de objetivos (OT MADID §3.1, p. 55) ===== */
+const NIV=[['I','Individual (niño/a)'],['F','Familiar'],['C','Comunitario y red']];
+const ARE=[['des','Desarrollo'],['fun','Funcionamiento'],['bie','Bienestar'],['par','Participación']];
+const NIVL=Object.fromEntries(NIV),AREL=Object.fromEntries(ARE);
+const EJ={ /* ejemplos: propuesta docente */
+ 'I|des':['Pide lo que quiere con gesto, seña o palabra.','Camina sin apoyo en la casa y el patio.'],
+ 'I|fun':['Come con cuchara en el almuerzo con ayuda mínima.','Se calma con ayuda del adulto, sin pantallas.'],
+ 'I|bie':['Duerme siesta y noche con una rutina predecible.'],
+ 'I|par':['Juega junto a otros niños en el jardín o la plaza.'],
+ 'F|des':['La familia juega 10 minutos al día con el niño/a dentro de una rutina.'],
+ 'F|fun':['Cuidadores acuerdan una regla compartida para calmar, sin pantallas ni golpes.'],
+ 'F|bie':['La cuidadora principal accede a salud mental APS.','Cuidadores identifican una persona de apoyo para turnarse.'],
+ 'F|par':['Cuidadores participan en taller Nadie es Perfecto.'],
+ 'C|des':['El jardín aplica las mismas estrategias de comunicación (con consentimiento).'],
+ 'C|fun':['Alertas de vulnerabilidad gestionadas en SRDM.'],
+ 'C|bie':['La familia conoce y usa un beneficio o apoyo comunal.'],
+ 'C|par':['Asiste al jardín o sala cuna de manera regular.']};
+
+/* ================= estado ================= */
+const newPlan=()=>({id:uid(),cod:'',rec:'',edad:'',mod:'sala',sev:'leve',tea:'sospecha',dsm:'rezago',otro:false,instr:'',areas:[],hip:'',ref:'',inicio:iso(new Date()),prb:Array(18).fill(false),obj:[],der:[],sinDer:false,reev:{fecha:'',instr:'',prof:''},cons:{firma:false,asist:false,copia:false},step:1,ts:Date.now()});
+const newProg=()=>({nom:'',anio:new Date().getFullYear()+1,rows:{},P:{grupo:3,altR:50,altB:0,trasDom:60,trasItin:30,adher:100,dias:220,hdj:8.05,
+ madDur:60,madGrupo:3,madUso:100,madProfs:2,madEvalProf:2,madAltG:50,madFam:7,
+ vdiDef:1.5,vdiBps:0,vdiBpsN:1,pobL1:0,metaTall:25,famTall:3,pobL5:0,metaNEP:10,partNEP:10,sesNEP:6,facNEP:2}});
+let S=null;
+try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(_){}
+if(!S||!Array.isArray(S.plans))S={v:1,plans:[],act:null,view:'inicio',prog:newProg()};
+S.prog=Object.assign(newProg(),S.prog||{});S.prog.P=Object.assign(newProg().P,S.prog.P||{});
+let tSave=0;const save=()=>{clearTimeout(tSave);tSave=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){}},300)};
+const cur=()=>S.plans.find(p=>p.id===S.act);
+
+/* ================= encuadre del plan ================= */
+function enc(p){
+ const m=num(p.edad),b=bandOf(m),warn=[],notes=[];
+ if(!p.rec||p.edad==='')return null;
+ let cat=null,mod=p.mod;
+ const R=p.rec;
+ if(R==='A')cat='rezago';
+ if(R==='B')cat='bps';
+ if(R==='C')cat='riesgo';
+ if(R==='D')cat='retraso';
+ if(R==='E'||R==='G'||(R==='F'&&p.tea==='dx')){
+  if(p.sev==='sev'){warn.push(['N',`Discapacidad severa o NANEAS de mediana o alta complejidad: criterio de exclusión de MADID; continúa en especialidad o CCR (${MADID}, p. 43).`]);return {cat:null,warn,notes,b,m}}
+  cat=p.sev==='mod'?'madM':'madL';
+ }
+ if(R==='F'&&p.tea==='sospecha')cat=p.dsm;
+ if(cat==='rezago'&&m>=48)warn.push(['N',`El Catálogo define esta prestación para menores de 4 años (${CAT}, Componente V, p. 42).`]);
+ if(cat==='bps'&&m>=36)warn.push(['N',`El Catálogo define esta prestación para menores de 3 años (${CAT}, Componente V, p. 40).`]);
+ if((cat==='riesgo'||cat==='retraso')&&m>=60)warn.push(['N',`Los cuadros de la OT 2013 y el Catálogo cubren hasta los 59 meses (${OT13}, p. 53).`]);
+ if((cat==='madL'||cat==='madM')&&m>=60)warn.push(['I',`La Fig. 11 de la OT MADID solo define plazos para 0-12 meses y 1-4 años. Para mayores se usan los valores de 1-4 años como referencia.`]);
+ const e=base(cat,b,mod);
+ if(!e.ok){warn.push(['N',e.tipo+` (${e.src})`]);return {cat,warn,notes,b,m,e}}
+ /* notas normativas específicas */
+ if(e.first&&mod!=='dom')notes.push(['N',`La primera y la última sesión siempre deben ser personalizadas y presenciales (${CAT}, Componente V, pp. 40, 42 y 44).`]);
+ if(cat==='rezago'||cat==='bps')notes.push(['N',`Plan de 5 sesiones de estimulación (${CAT}, Componente V).`]);
+ if(cat==='bps'){notes.push(['N',`Las sesiones intermedias se recomienda realizarlas en forma grupal; incluye pauta de cotejo de lenguaje al inicio y al final; no existe reevaluación del riesgo biopsicosocial ni reingreso a sala por esta categoría (${CAT}, p. 39-40, nota 17).`]);
+  notes.push(['N',`Los riesgos registrados en SRDM se resuelven en paralelo por los sectorialistas y se complementa con derivación a la Oficina Local de la Niñez o, donde no existe, al Programa de Fortalecimiento Municipal (${CAT}, p. 39).`]);}
+ if(cat==='retraso')notes.push(['N',`Solo los niños en categoría retraso se derivan a médico en paralelo al ingreso; el médico decide si corresponde neurología (${OT13}, p. 70).`]);
+ if((cat==='riesgo'||cat==='retraso')&&m<24)notes.push(['N',`Menores de 2 años con déficit: realizar al menos 1 visita domiciliaria integral, priorizada desde la sala (${CAT}, p. 47, nota 19). Rendimiento: 1 visita por hora más 1 hora de traslado en zonas de alta dispersión.`]);
+ const nP=p.prb.filter(Boolean).length;
+ if(cat==='bps'&&m<24&&nP>3)notes.push(['N',`Menor de 2 años con más de 3 factores de riesgo: al menos 1 VDI (${CAT}, p. 32). <span class="chip I">Interpretación</span> El Catálogo se refiere a la pauta de detección del control de salud; aquí se usa el recuento de la PRB como aproximación.`]);
+ if(cat==='madL'||cat==='madM'){
+  notes.push(['N',`“Tiempo máximo o sesiones máximas no significan necesariamente egreso sino requerimiento de revisión de progreso y ajuste oportuno al Plan de Intervención” (${MADID}, Fig. 11, p. 61, cita textual).`]);
+  notes.push(['N',`Las sesiones del período de evaluación se contabilizan desde la etapa 2 en adelante para los máximos de la Fig. 11 (${MADID}, p. 60).`]);
+  notes.push(['N',`Prioridad 1: niños de 0 a 4 años con discapacidad leve o moderada o condiciones como TEA o síndrome de Down, sin atención en otro dispositivo con TO, fonoaudiología o kinesiología (${MADID}, p. 42).`]);
+  if(p.otro)warn.push(['N',`Recibe atención en otro dispositivo con TO, fonoaudiología o kinesiología: revisar exclusión por objetivos equivalentes o mayor intensidad en especialidad o CCR (${MADID}, p. 43).`]);
+ }
+ if(R==='F'&&p.tea==='sospecha'){notes.push(['N',`La MADID puede recibir niños con signos de sospecha, lo que “no reemplaza en caso alguno a las acciones que le corresponde realizar al sector salud” (${MADID}, p. 42, cita textual).`]);notes.push(['D','Mantener o iniciar sala según la categoría del DSM e interconsulta a neurología o psiquiatría infantil vía médico APS, sin esperar el diagnóstico.'])}
+ if(R==='F'&&p.tea==='dx'||R==='G')notes.push(['D','Ingreso o actualización en programa NANEAS (pauta de complejidad) y coordinación con especialidad y jardín, con consentimiento.']);
+ return {cat,warn,notes,b,m,e,nP};
+}
+function sessions(p,E){
+ if(!E||!E.e||!E.e.ok||!p.inicio)return [];
+ const e=E.e,N=e.ses,days=e.plazo*30.4,out=[];let offs=[];
+ if(e.months){e.months.forEach((c,mi)=>{for(let j=0;j<c;j++)offs.push(mi*30.4+j*(30.4/c))})}
+ else if((E.cat==='rezago'||E.cat==='bps')&&e.mod==='sala')offs=[0,14,28,42,56];
+ else{const step=N>1?(days-7)/(N-1):0;for(let i=0;i<N;i++)offs.push(i*step)}
+ const m1=e.mod==='madid'?Math.round(N/e.plazo):(e.m1||0);
+ let prev=null;
+ offs.forEach((o,i)=>{
+  let d=weekday(addDays(p.inicio,o));
+  if(prev&&d<=prev){d=new Date(prev);d.setDate(d.getDate()+1);d=weekday(d)}
+  prev=d;
+  let tipo,fase;
+  const last=i===N-1;
+  if(e.mod==='dom')tipo='Individual en domicilio';
+  else if(i===0||(last&&e.first))tipo='Individual presencial';
+  else if(i<m1)tipo='Individual';
+  else if(E.cat==='bps')tipo='Grupal (recomendado)';
+  else if(E.cat==='normal')tipo='Grupal';
+  else tipo='Individual o grupal (alternar)';
+  if(e.mod==='madid'){fase=i===0?'Inicio de la ejecución del plan':last?'Revisión de progreso y ajuste del plan':i===N-3?'Ejecución · preparar revisión':'Ejecución'}
+  else fase=i===0?'Ingreso, evaluación y plan':i===1&&N>3?'Evaluación y plan (si se requiere)':last?'Cierre: estado inicial vs final; derivar a reevaluación':i===N-3?'Ejecución · anunciar el cierre':'Ejecución';
+  out.push({n:i+1,d:iso(d),tipo,fase});
+ });
+ return out;
+}
+
+/* ================= interfaz general ================= */
+function kp(items){$('#kp').innerHTML=items.map(([v,l,cl])=>`<div class="${cl||''}"><b>${v}</b><span>${l}</span></div>`).join('')}
+const TABS=[['inicio','Inicio'],['planes','Planes de intervención'],['prog','Programación'],['canasta','Canasta de prestaciones'],['fuentes','Reglas y fuentes']];
+function tabs(){$('#tabs').innerHTML=TABS.map(([k,l])=>`<button role="tab" data-t="${k}" aria-selected="${S.view===k||(k==='planes'&&S.view==='plan')}">${l}</button>`).join('')}
+$('#tabs').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;S.view=b.dataset.t;save();render();window.scrollTo({top:$('nav').offsetTop})});
+function render(){
+ tabs();
+ if(S.view==='plan'&&!cur())S.view='planes';
+ ({inicio:rInicio,planes:rPlanes,plan:rPlan,prog:rProg,canasta:rCanasta,fuentes:rFuentes}[S.view]||rInicio)();
+}
+const privacy=`<div class="note"><b>Sin datos identificables.</b> No escribas nombre, RUT, dirección, fecha de nacimiento ni otros datos que identifiquen al niño, la niña o su familia (Ley 20.584, arts. 12-13). Usa un código interno. Los datos quedan solo en este navegador.</div>`;
+
+/* ---------- inicio ---------- */
+function rInicio(){
+ kp([[S.plans.length,'planes guardados en este navegador'],['7','recetas por tipo de alteración'],['18','ítems de la Pauta de Riesgo Biopsicosocial'],['3 × 4','matriz de objetivos (niveles × áreas)']]);
+ view.innerHTML=`
+ <div class="card"><h2>¿Qué hace esta plataforma?</h2>
+ <p>Acompaña a los equipos de las Modalidades de Apoyo al Desarrollo Infantil (MADIS) de APS en dos tareas:</p>
+ <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">
+  <div class="card" style="margin:0"><h3 style="margin-top:0">1. Plan de intervención integral</h3><p class="sm">Asistente en 6 pasos: caso, Pauta de Riesgo Biopsicosocial, encuadre (sesiones, plazo, frecuencia y calendario), matriz de objetivos por nivel y área, red y seguimiento, y revisión con impresión para firmar con la familia.</p><button class="pri" data-go="nuevo">Crear un plan</button> <button data-go="mateo">Ver ejemplo: caso Mateo</button></div>
+  <div class="card" style="margin:0"><h3 style="margin-top:0">2. Programación anual</h3><p class="sm">Con los ingresos esperados por categoría y modalidad, calcula sesiones y horas según la concentración de la OT 2013, la Fig. 11 de la OT MADID y la canasta del Catálogo ChCC 2024-2025, con traslados para territorios dispersos.</p><button class="pri" data-go="prog">Programar</button></div>
+ </div></div>
+ ${privacy}
+ <div class="card"><h2>Cómo leer las etiquetas</h2>
+ <p>${chip('N')} regla tomada de un documento ministerial, con su fuente al lado. ${chip('D')} sugerencia de la autora; no es norma. ${chip('L')} valor que ajusta cada equipo. ${chip('I')} supuesto de cálculo cuando la norma no lo define.</p>
+ <p class="sm">Elaborado como material complementario de la Jornada MADIS Chiloé 2026, a partir de la guía práctica «Receta y mapa de acción». Antes de usarlo en la gestión, verifique si su Servicio de Salud aplica lineamientos locales posteriores.</p></div>`;
+ view.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const g=b.dataset.go;if(g==='prog'){S.view='prog'}else{const p=g==='mateo'?mateo():newPlan();S.plans.unshift(p);S.act=p.id;S.view='plan'}save();render()});
+}
+
+/* ---------- lista de planes ---------- */
+function rPlanes(){
+ kp([[S.plans.length,'planes en este navegador'],[S.plans.filter(p=>chkList(p).every(x=>x[1])).length,'planes con checklist completo']]);
+ view.innerHTML=`${privacy}
+ <div class="row" style="margin-bottom:12px"><button class="pri" id="nP">+ Nuevo plan</button><button id="nM">Cargar ejemplo: caso Mateo (ficticio)</button></div>
+ <div class="plist">${S.plans.length?S.plans.map(p=>{const E=enc(p);return `<div class="it">${p.rec?recB(p.rec):'<span class="rec" style="background:var(--mut)">?</span>'}<div class="t"><b>${esc(p.cod||'Sin código')}</b> · ${p.rec?esc(REC[p.rec].n):'sin receta'}${p.edad!==''?` · ${esc(p.edad)} meses`:''}<div class="sm">${E&&E.e&&E.e.ok?`${E.e.sesTxt||E.e.ses} sesiones · ${E.e.plazo} meses · `:''}inicio ${fdate(p.inicio)} · paso ${p.step} de 6</div></div><button data-o="${p.id}" class="sec">Abrir</button><button data-d="${p.id}">Duplicar</button><button data-x="${p.id}" class="del" aria-label="Eliminar">✕</button></div>`}).join(''):'<p class="sm">Aún no hay planes. Crea uno nuevo o carga el ejemplo.</p>'}</div>`;
+ $('#nP').onclick=()=>{const p=newPlan();S.plans.unshift(p);S.act=p.id;S.view='plan';save();render()};
+ $('#nM').onclick=()=>{const p=mateo();S.plans.unshift(p);S.act=p.id;S.view='plan';save();render()};
+ view.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{S.act=b.dataset.o;S.view='plan';save();render()});
+ view.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const o=S.plans.find(x=>x.id===b.dataset.d);const c=JSON.parse(JSON.stringify(o));c.id=uid();c.cod=(c.cod||'Plan')+' (copia)';S.plans.unshift(c);save();render()});
+ view.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>ask('¿Eliminar este plan del navegador?',()=>{S.plans=S.plans.filter(x=>x.id!==b.dataset.x);save();render()}));
+}
+
+/* ---------- plan: asistente ---------- */
+const STEPS=['Caso','Riesgo y red','Encuadre y calendario','Objetivos','Derivaciones y seguimiento','Revisión e impresión'];
+function stepDone(p,i){const E=enc(p);
+ return [!!(p.rec&&p.edad!==''&&p.inicio),true,!!(E&&E.e&&E.e.ok),cover(p).all,(p.der.length>0||p.sinDer)&&!!p.reev.fecha,chkList(p).every(x=>x[1])][i-1]}
+function rPlan(){
+ const p=cur(),E=enc(p),c=cover(p);
+ kp([[p.rec?`${p.rec} · ${REC[p.rec].n.split(' ')[0]}`:'—','receta'],[E&&E.e&&E.e.ok?(E.e.sesTxt||E.e.ses):'—','sesiones del plan'],[E&&E.e&&E.e.ok?E.e.plazo+' meses':'—','plazo máximo'],[p.prb.filter(Boolean).length,'ítems PRB presentes',p.prb.some(Boolean)?'bad':''],[`${c.nN}/3 · ${c.nA}/4`,'niveles · áreas con objetivo',c.all?'':'bad']]);
+ const st=`<div class="steps noprint" role="list">${STEPS.map((s,i)=>`<button data-s="${i+1}" ${p.step===i+1?'aria-current="step"':''} class="${stepDone(p,i+1)?'done':''}">${i+1}. ${s}</button>`).join('')}</div>`;
+ const body=[s1,s2,s3,s4,s5,s6][p.step-1](p,E);
+ view.innerHTML=`<div class="row noprint" style="margin-bottom:10px"><button id="back">← Mis planes</button><span class="sm">Plan <b>${esc(p.cod||'sin código')}</b> · se guarda automáticamente en este navegador</span></div>${st}${body}
+ <div class="nav2 noprint"><button id="prev" ${p.step===1?'disabled':''}>← Anterior</button><button class="pri" id="next" ${p.step===6?'disabled':''}>Siguiente →</button></div>`;
+ $('#back').onclick=()=>{S.view='planes';save();render()};
+ view.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{p.step=+b.dataset.s;save();render()});
+ $('#prev').onclick=()=>{p.step--;save();render();window.scrollTo({top:$('nav').offsetTop})};
+ $('#next').onclick=()=>{p.step++;save();render();window.scrollTo({top:$('nav').offsetTop})};
+ bindPlan(p);
+}
+function bindPlan(p){
+ view.querySelectorAll('[data-f]').forEach(el=>{
+  const ev=el.type==='checkbox'||el.type==='radio'||el.tagName==='SELECT'||el.dataset.r!=null?'change':'input';
+  el.addEventListener(ev,()=>{
+   const f=el.dataset.f;let v=el.type==='checkbox'?el.checked:el.value;
+   if(typeof v==='string'&&RUT.test(v))toast('Parece un RUT. No ingreses datos identificables: usa un código interno.');
+   setPath(p,f,v);p.ts=Date.now();save();
+   if(el.dataset.r!=null){render()}
+  });
+ });
+}
+function setPath(o,path,v){const k=path.split('.');let t=o;for(let i=0;i<k.length-1;i++){const kk=isNaN(k[i])?k[i]:+k[i];t=t[kk]}const last=isNaN(k.at(-1))?k.at(-1):+k.at(-1);t[last]=v}
+const sel=(f,arr,v,r=true)=>`<select data-f="${f}"${r?' data-r':''}>${arr.map(([k,l])=>`<option value="${esc(k)}"${k===v?' selected':''}>${esc(l)}</option>`).join('')}</select>`;
+
+function s1(p){
+ return `${privacy}<div class="card"><h2>1. Caso</h2>
+ <div class="grid">
+  <label class="f">Código interno del plan<input data-f="cod" value="${esc(p.cod)}" placeholder="Ej.: SE-2026-014" maxlength="30"></label>
+  <label class="f">Edad al ingreso (meses)<input type="number" min="0" max="120" step="1" data-f="edad" data-r value="${esc(p.edad)}" class="${p.edad===''?'need':''}"></label>
+  <label class="f">Fecha de inicio del plan<input type="date" data-f="inicio" data-r value="${esc(p.inicio)}"></label>
+  <label class="f">Modalidad principal${sel('mod',MODS,p.mod)}</label>
+  <label class="f">Instrumento y fecha de la evaluación<input data-f="instr" value="${esc(p.instr)}" placeholder="Ej.: TEPSI, control 24 meses"></label>
+  <label class="f">Profesional de referencia (cargo)<input data-f="ref" value="${esc(p.ref)}" placeholder="Ej.: Educadora de párvulos"></label>
+ </div>
+ <h3>Receta: ¿por qué ingresa?</h3>
+ <div class="recs">${Object.entries(REC).map(([k,r])=>`<label><input type="radio" name="rec" value="${k}" data-f="rec" data-r ${p.rec===k?'checked':''}>${recB(k)}<span><b>${r.n}</b><br><span class="sm">${r.d}</span></span></label>`).join('')}</div>
+ ${p.rec==='F'?`<div class="grid" style="margin-top:12px"><label class="f">Situación TEA${sel('tea',[['sospecha','Sospecha (M-CHAT-R/F positivo)'],['dx','Diagnóstico confirmado']],p.tea)}</label>${p.tea==='sospecha'?`<label class="f">Categoría actual del DSM${sel('dsm',[['normal','Normal'],['rezago','Normal con rezago'],['riesgo','Riesgo'],['retraso','Retraso']],p.dsm)}</label>`:''}</div>`:''}
+ ${['E','G'].includes(p.rec)||(p.rec==='F'&&p.tea==='dx')?`<div class="grid" style="margin-top:12px"><label class="f">Funcionamiento${sel('sev',[['leve','Leve'],['mod','Moderado'],['sev','Severo o NANEAS de mediana/alta complejidad']],p.sev)}</label><label class="f" style="flex-direction:row;align-items:center;gap:8px;margin-top:22px"><input type="checkbox" data-f="otro" data-r ${p.otro?'checked':''}> Ya recibe TO, fono o kine en otro dispositivo</label></div>`:''}
+ <h3>Áreas afectadas</h3>
+ <div class="row">${AREAS.map(a=>`<label class="row" style="gap:6px;font-size:15px"><input type="checkbox" data-area="${esc(a)}" ${p.areas.includes(a)?'checked':''}>${a}</label>`).join('')}</div>
+ <h3>Hipótesis diagnóstica</h3>
+ <textarea data-f="hip" placeholder="Ej.: rezago de lenguaje asociado a baja estimulación en contexto de turnos de la cuidadora">${esc(p.hip)}</textarea>
+ ${srcL('N',`La hipótesis diagnóstica orienta la meta: con falta de estimulación la meta es recuperar; con daño neurológico u otra causa “el objetivo no es la recuperación sino el logro del mejor nivel posible del desarrollo” (${OT13}, p. 69, cita textual). No se reaplica el test en la evaluación de ingreso (p. 69).`)}
+ </div>`;
+}
+document.addEventListener('change',ev=>{const a=ev.target.dataset&&ev.target.dataset.area;if(a==null)return;const p=cur();if(!p)return;p.areas=ev.target.checked?[...new Set([...p.areas,a])]:p.areas.filter(x=>x!==a);save()});
+
+function s2(p){
+ const n=p.prb.filter(Boolean).length;
+ return `<div class="card"><h2>2. Pauta de Riesgo Biopsicosocial (PRB)</h2>
+ ${srcL('N',`Paráfrasis de los 18 ítems. Si hay uno o más presentes, derivar al Coordinador Comunal Chile Crece Contigo; cada ítem se asocia a acciones mínimas en la modalidad y en la red, y se ingresa al SRDM para activar las alertas de vulnerabilidad (${MADID}, Anexo 3, p. 97). En MADID es requisito aplicarla en la etapa 1 (p. 50).`)}
+ ${srcL('D','Las acciones en MADIS y en la red bajo cada ítem marcado son sugerencias de la guía «Receta y mapa de acción»; ajústelas a la oferta comunal real.')}
+ <div class="prb" style="margin-top:10px">${PRB.map((it,i)=>`<label><input type="checkbox" data-f="prb.${i}" data-r ${p.prb[i]?'checked':''}><span class="num">${i+1}</span><span>${it[0]}${p.prb[i]?`<div class="act"><b>En MADIS:</b> ${it[1]}<br><b>Red:</b> ${it[2]}</div>`:''}</span></label>`).join('')}</div>
+ ${n?`<div class="note" style="margin-top:12px"><b>${n} ítem(s) presente(s).</b> ${chip('N')}Derivar al Coordinador Comunal ChCC y registrar en SRDM para activar las alertas (${MADID}, Anexo 3). Las alertas pueden quedar resuelta, no resuelta, no corresponde o en monitoreo (${REDES}, p. 71).${p.prb[16]||p.prb[17]?`<br>${chip('N')}Funcionarios y profesionales de salud tienen obligación de denunciar (Código Procesal Penal, art. 175). Siga el protocolo del establecimiento.`:''}${p.prb[7]||p.prb[8]?`<br>${chip('N')}E2P: zona de monitoreo → consejería, psicoeducación o talleres y nueva evaluación en un plazo máximo de 6 meses; zona de riesgo → intervención especializada (Gómez y Contreras, 2019, pp. 86-87).`:''}</div>
+ <button class="sec" id="addSug">Agregar estas acciones a las derivaciones del paso 5</button>`:'<p class="note ok">Sin ítems marcados.</p>'}
+ </div>`;
+}
+function sugDer(p){const s=[];
+ if(p.prb.some(Boolean))s.push(['Coordinador/a Comunal ChCC','Ítems PRB presentes: activar alertas en SRDM']);
+ p.prb.forEach((v,i)=>{if(v)s.push([PRB[i][2],`PRB ${i+1}: ${PRB[i][0]}`])});
+ const E=enc(p);
+ if(E&&E.cat==='retraso')s.push(['Médico APS','Retraso: evaluación médica en paralelo al ingreso']);
+ if(E&&E.cat==='bps')s.push(['Oficina Local de la Niñez o PFM','Riesgo biopsicosocial (Catálogo, Componente V)']);
+ if(p.rec==='F'&&p.tea==='sospecha')s.push(['Médico APS → neurología o psiquiatría infantil','Sospecha de TEA (M-CHAT-R/F positivo)']);
+ if(p.rec==='F'&&p.tea==='dx'||p.rec==='G')s.push(['Programa NANEAS','Ingreso o actualización de pauta de complejidad']);
+ return s}
+document.addEventListener('click',ev=>{if(ev.target.id!=='addSug')return;const p=cur();const have=new Set(p.der.map(d=>d.motivo));let k=0;for(const [a,m] of sugDer(p))if(!have.has(m)){p.der.push({a,motivo:m,fecha:'',estado:'Pendiente'});k++}save();toast(k?`${k} derivación(es) agregadas al paso 5.`:'Ya estaban agregadas.')});
+
+function s3(p,E){
+ if(!E)return `<div class="note">Completa la receta y la edad en el paso 1.</div>`;
+ const W=E.warn.map(([k,t])=>`<div class="note">${chip(k)}${t}</div>`).join('');
+ if(!E.e||!E.e.ok)return `<div class="card"><h2>3. Encuadre</h2>${W}</div>`;
+ const e=E.e,cal=sessions(p,E);
+ const rule=(l,v,k,s)=>`<div class="rule"><b>${l}</b><div>${v}${s?srcL(k,s):''}</div></div>`;
+ const catN={normal:'Normal (promoción)',rezago:'Normal con rezago',bps:'Riesgo biopsicosocial',riesgo:'Riesgo',retraso:'Retraso',madL:'MADID · leve',madM:'MADID · moderado'}[E.cat];
+ const band=e.mod==='madid'?(E.b===0?'0-12 meses':'1-4 años'):['0-11 meses','12-23 meses','24-59 meses'][E.b];
+ const lastD=cal.length?cal.at(-1).d:'';
+ const madEval=e.mod==='madid'?`<h3>Evaluación de ingreso y co-construcción del plan (5 etapas)</h3>
+  <table><tr><th>Etapa</th><th>Sesiones recomendadas</th><th>Modalidad</th></tr>
+  <tr><td>1. Criterios de inclusión + PRB, anamnesis y genograma</td><td>1</td><td>Presencial o telemática; se puede omitir si la interconsulta es suficiente (la PRB se aplica igual en la etapa siguiente)</td></tr>
+  <tr><td>2. Evaluación multiprofesional (dupla o tríada)</td><td>1</td><td>Presencial siempre que sea posible</td></tr>
+  <tr><td>3. Evaluación por profesional (TO, fono, kine)</td><td>2 a 3 por profesional</td><td>Presencial; telemática solo provisoria</td></tr>
+  <tr><td>4. Reunión de equipo: propuesta de plan</td><td>1</td><td>Presencial o telemática</td></tr>
+  <tr><td>5. Reunión con la familia + consentimiento escrito (Anexo 6)</td><td>1</td><td>Presencial o telemática</td></tr></table>
+  ${srcL('N',`${MADID}, pp. 49-53 y 56.`)}`:'';
+ return `<div class="card"><h2>3. Encuadre y calendario</h2>${W}
+ ${rule('Categoría y tramo',`${catN} · ${band} · ${MODS.find(x=>x[0]===p.mod)?.[1]||''}${e.mod==='madid'?' (MADID: presencial con algunas sesiones online)':''}`)}
+ ${rule('N.º de sesiones',`<b>${e.sesTxt||e.ses}</b>${e.mod==='madid'?' (máximo por plan)':''}`,'N',e.src)}
+ ${rule('Plazo máximo',`<b>${e.plazo} meses</b>`,'N',e.src)}
+ ${rule('Frecuencia',e.frec,'N',e.src)}
+ ${rule('Tipo de atención',e.tipo,'N',e.src)}
+ ${rule('Rendimiento',e.rend,'N',e.src)}
+ ${E.notes.map(([k,t])=>`<div class="rule"><b>${k==='D'?'Sugerencia':'Además'}</b><div>${srcL(k,t)}</div></div>`).join('')}
+ ${e.extra.map(([k,t])=>`<div class="rule"><b>Nota de cálculo</b><div>${srcL(k,t)}</div></div>`).join('')}
+ ${madEval}
+ <h3>Calendario propuesto</h3>
+ ${srcL('D',`Fechas, distribución semanal y fases sugeridas: propuesta docente que respeta el n.º de sesiones, el plazo y la frecuencia normativos. Fases según ${OT13}, cap. V, pp. 67-71: ingreso, evaluación y plan en las primeras sesiones; ejecución; anunciar el cierre en la antepenúltima; cierre en la última. Fines de semana se corren al lunes; ajuste feriados, turnos y barcaza.`)}
+ ${cal.length>20?`<details><summary class="sm" style="cursor:pointer;margin:6px 0">Ver las ${cal.length} sesiones</summary>`:''}<div class="scroll"><table class="cal" style="margin-top:8px"><tr><th>N.º</th><th>Fecha</th><th>Tipo</th><th>Fase</th></tr>${cal.map(s=>`<tr><td>${s.n}</td><td>${fdate(s.d)}</td><td><span class="pill ${/^Individual( presencial| en domicilio)?$/.test(s.tipo)?'i':''}">${s.tipo}</span></td><td>${s.fase}</td></tr>`).join('')}</table></div>${cal.length>20?'</details>':''}
+ ${lastD&&e.mod!=='madid'?`<p class="note ok">${chip('N')}Terminada la intervención, derivar a reevaluación en control de salud; la hace enfermera(o) u otro profesional entrenado, “pero no la puede hacer el mismo profesional que realiza la intervención en la MADI” (${OT13}, p. 71, cita textual).<br>${chip('D')}Fecha sugerida de reevaluación: <b>${fdate(iso(weekday(addDays(lastD,14))))}</b> (2 semanas después de la última sesión). <button class="sec" id="useReev" data-d="${iso(weekday(addDays(lastD,14)))}">Usar esta fecha</button></p>`:''}
+ ${e.mod==='madid'&&lastD?`<p class="note ok">${chip('N')}Evaluar y actualizar el plan al cumplir el plazo máximo. “NO se permite el egreso de niños(as) por haber completado cantidad de sesiones máximas si aún no se alcanzan los objetivos del Plan de intervención” (${MADID}, p. 67, cita textual).<br>${chip('D')}Revisión sugerida: <b>${fdate(lastD)}</b>. <button class="sec" id="useReev" data-d="${lastD}">Usar como fecha de revisión</button></p>`:''}
+ </div>`;
+}
+document.addEventListener('click',ev=>{if(ev.target.id!=='useReev')return;const p=cur();p.reev.fecha=ev.target.dataset.d;save();toast('Fecha copiada al paso 5.')});
+
+function cover(p){const N=new Set(),A=new Set(),C=new Set();for(const o of p.obj)if((o.t||'').trim()){N.add(o.niv);A.add(o.area);C.add(o.niv+'|'+o.area)}return {N,A,C,nN:N.size,nA:A.size,all:N.size===3&&A.size===4}}
+function s4(p,E){
+ const c=cover(p),mad=E&&E.e&&E.e.mod==='madid';
+ const objH=o=>`<div class="obj" data-id="${o.id}">
+  <div class="hd">${sel(`obj.${p.obj.indexOf(o)}.niv`,NIV,o.niv)}${sel(`obj.${p.obj.indexOf(o)}.area`,ARE,o.area)}<button class="del" data-delo="${o.id}" aria-label="Eliminar objetivo">✕</button></div>
+  <label class="f">Objetivo funcional (qué cambiará en la vida diaria)<input data-f="obj.${p.obj.indexOf(o)}.t" value="${esc(o.t)}"></label>
+  <div class="ex">${(EJ[o.niv+'|'+o.area]||[]).map(x=>`<button data-ej="${o.id}" data-x="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+  <div class="g2">
+   <label class="f">Actividades en rutinas<textarea data-f="obj.${p.obj.indexOf(o)}.act">${esc(o.act)}</textarea></label>
+   <label class="f">¿Cómo sabremos que se logra? (indicador)<textarea data-f="obj.${p.obj.indexOf(o)}.ind">${esc(o.ind)}</textarea></label>
+  </div>
+  <div class="g2">
+   <label class="f">Responsable(s) (cargo o rol)<input data-f="obj.${p.obj.indexOf(o)}.resp" value="${esc(o.resp)}"></label>
+   <label class="f">Frecuencia y modalidad<input data-f="obj.${p.obj.indexOf(o)}.frec" value="${esc(o.frec)}"></label>
+   <label class="f">Plazo<input data-f="obj.${p.obj.indexOf(o)}.plazo" value="${esc(o.plazo)}"></label>
+  </div></div>`;
+ return `<div class="card"><h2>4. Matriz de objetivos</h2>
+ ${srcL('N',`El plan contempla qué áreas son prioritarias, qué resultados se esperan y cómo sabremos si se logran. Matriz de niveles (individual, familiar, comunitario) por áreas (desarrollo, funcionamiento, bienestar, participación): no todas las celdas requieren objetivos, pero sí todos los niveles y al menos 1 objetivo en cada área; los objetivos prioritarios se acuerdan con la familia y el niño o niña (${MADID}, §3 y §3.1, pp. 54-55).`)}
+ ${mad?'':srcL('D','En sala de estimulación, itinerante o domicilio la matriz no es obligatoria: se usa como plantilla unificada para que el plan por alteración del desarrollo y por riesgo psicosocial tenga el mismo formato.')}
+ <div class="scroll" style="margin:12px 0"><table class="mx"><tr><th></th>${ARE.map(a=>`<th>${a[1]}</th>`).join('')}<th>Nivel cubierto</th></tr>
+ ${NIV.map(([n,l])=>`<tr><th style="text-align:left">${l}</th>${ARE.map(([a])=>{const k=p.obj.filter(o=>o.niv===n&&o.area===a&&(o.t||'').trim()).length;return `<td class="${k?'y':'no'}">${k?'✓ '+k:'—'}</td>`}).join('')}<td class="${c.N.has(n)?'y':'no'}">${c.N.has(n)?'Sí':'Falta'}</td></tr>`).join('')}
+ <tr><th style="text-align:left">Área cubierta</th>${ARE.map(([a])=>`<td class="${c.A.has(a)?'y':'no'}">${c.A.has(a)?'Sí':'Falta'}</td>`).join('')}<td></td></tr></table></div>
+ ${c.all?`<p class="note good">La matriz cumple: los 3 niveles y las 4 áreas tienen al menos un objetivo.</p>`:`<p class="note">Faltan ${3-c.nN} nivel(es) y ${4-c.nA} área(s) con objetivo.</p>`}
+ <div>${p.obj.map(objH).join('')}</div>
+ <div class="row noprint"><span class="sm">Agregar objetivo en:</span>${NIV.map(([n,l])=>`<button class="sec" data-addo="${n}">+ ${l}</button>`).join('')}</div>
+ ${srcL('D','Los ejemplos bajo cada objetivo son propuestas docentes basadas en el caso Mateo (ficticio). Redacte objetivos observables y en lenguaje de la familia.')}
+ </div>`;
+}
+document.addEventListener('click',ev=>{const t=ev.target,p=cur();if(!p)return;
+ if(t.dataset.addo){const used=new Set(p.obj.filter(o=>o.niv===t.dataset.addo).map(o=>o.area));const area=(ARE.find(a=>!cover(p).A.has(a[0])&&!used.has(a[0]))||ARE.find(a=>!used.has(a[0]))||ARE[0])[0];p.obj.push({id:uid(),niv:t.dataset.addo,area,t:'',act:'',resp:'',frec:'',plazo:'',ind:''});save();render()}
+ if(t.dataset.delo){p.obj=p.obj.filter(o=>o.id!==t.dataset.delo);save();render()}
+ if(t.dataset.ej){const o=p.obj.find(o=>o.id===t.dataset.ej);o.t=t.dataset.x;save();render()}
+ if(t.dataset.addd!=null){p.der.push({a:'',motivo:'',fecha:'',estado:'Pendiente'});save();render()}
+ if(t.dataset.deld!=null){p.der.splice(+t.dataset.deld,1);save();render()}
+});
+
+const EST=['Pendiente','Derivado','Ingresado / realizado','Resuelta','No resuelta','No corresponde','En monitoreo'];
+function s5(p){
+ return `<div class="card"><h2>5. Derivaciones y seguimiento</h2>
+ ${srcL('N',`La gestión de casos incluye detección (activar la alerta), derivación, seguimiento hasta la resolución y toma de decisiones en la red comunal; “La Red Comunal deberá contar con un mecanismo de referencia y contrarreferencia, especialmente en las situaciones o casos de familias con mayor vulnerabilidad” (${REDES}, pp. 58-61, cita textual p. 61).`)}
+ <div class="row" style="margin:10px 0"><button class="sec" id="addSug">Agregar derivaciones sugeridas</button><button data-addd>+ Derivación</button><label class="row" style="gap:6px"><input type="checkbox" data-f="sinDer" data-r ${p.sinDer?'checked':''}> No requiere derivaciones</label></div>
+ <div class="scroll"><table><tr><th>A quién (servicio o cargo)</th><th>Motivo</th><th>Fecha</th><th>Estado</th><th></th></tr>
+ ${p.der.map((d,i)=>`<tr><td><input data-f="der.${i}.a" value="${esc(d.a)}" style="width:100%"></td><td><input data-f="der.${i}.motivo" value="${esc(d.motivo)}" style="width:100%"></td><td><input type="date" data-f="der.${i}.fecha" value="${esc(d.fecha)}"></td><td>${sel(`der.${i}.estado`,EST.map(x=>[x,x]),d.estado,false)}</td><td><button class="del" data-deld="${i}" aria-label="Eliminar">✕</button></td></tr>`).join('')||'<tr><td colspan="5" class="sm">Sin derivaciones registradas.</td></tr>'}</table></div>
+ ${srcL('D','Estados resuelta, no resuelta, no corresponde y en monitoreo: los de la alerta en SRDM (OT Redes, p. 71). Pendiente, derivado e ingresado: estados de trabajo propuestos.')}
+ <h3>Reevaluación o revisión del plan</h3>
+ <div class="grid"><label class="f">Fecha<input type="date" data-f="reev.fecha" data-r value="${esc(p.reev.fecha)}" class="${p.reev.fecha?'':'need'}"></label>
+ <label class="f">Instrumento<input data-f="reev.instr" value="${esc(p.reev.instr)}" placeholder="Ej.: TEPSI"></label>
+ <label class="f">Profesional (cargo, distinto al que interviene)<input data-f="reev.prof" value="${esc(p.reev.prof)}"></label></div>
+ <h3>Acuerdo con la familia</h3>
+ <div class="row"><label class="row" style="gap:6px"><input type="checkbox" data-f="cons.firma" data-r ${p.cons.firma?'checked':''}> Consentimiento escrito firmado</label>
+ <label class="row" style="gap:6px"><input type="checkbox" data-f="cons.asist" data-r ${p.cons.asist?'checked':''}> Compromiso de asistencia acordado</label>
+ <label class="row" style="gap:6px"><input type="checkbox" data-f="cons.copia" data-r ${p.cons.copia?'checked':''}> Copia entregada a la familia</label></div>
+ ${srcL('N',`Una vez acordado el plan se firma un consentimiento escrito que se anexa a la carpeta, con copia impresa o digital para la familia (${MADID}, p. 56 y Anexo 6).`)}
+ <h3>Si la familia no llega: protocolo de rescate</h3>
+ ${srcL('N',`Activar ante 2 inasistencias consecutivas o 3 o más intermitentes sin aviso: contacto sin juicio, preguntar dificultades y ofrecer alternativas; si no hay contacto, visita domiciliaria si existe capacidad local; abandono tras al menos 2 intentos en fechas distintas, con aviso al Coordinador Comunal ChCC y registro en SRDM (${MADID}, Anexo 2, p. 96 y p. 67).`)}
+ </div>`;
+}
+
+function chkList(p){const E=enc(p),c=cover(p),ok=E&&E.e&&E.e.ok;const objs=p.obj.filter(o=>(o.t||'').trim());
+ return [
+  ['Categoría, instrumento y área(s) claras',!!(p.rec&&p.instr&&p.areas.length)],
+  ['Hipótesis diagnóstica escrita',!!p.hip.trim()],
+  ['Objetivos funcionales para niño/a, familia y comunidad',c.nN===3],
+  ['Al menos 1 objetivo en cada área (desarrollo, funcionamiento, bienestar, participación)',c.nA===4],
+  ['Actividades dentro de las rutinas en cada objetivo',objs.length>0&&objs.every(o=>(o.act||'').trim())],
+  ['Responsable, frecuencia y plazo por objetivo',objs.length>0&&objs.every(o=>(o.resp||'').trim()&&(o.frec||'').trim()&&(o.plazo||'').trim())],
+  ['Indicador de logro por objetivo',objs.length>0&&objs.every(o=>(o.ind||'').trim())],
+  ['N.º de sesiones y plazo según la norma',!!ok],
+  ['Alertas PRB y derivaciones con fecha',p.sinDer||(p.der.length>0&&p.der.every(d=>d.a&&d.fecha))],
+  ['Consentimiento y compromiso de asistencia',p.cons.firma&&p.cons.asist],
+  ['Fecha de reevaluación o revisión con otro profesional',!!(p.reev.fecha&&p.reev.prof)]]}
+function s6(p,E){
+ const L=chkList(p),ok=E&&E.e&&E.e.ok,e=ok?E.e:null,cal=sessions(p,E);
+ const ot13=[['Objetivos',p.obj.some(o=>o.t)],['Responsables',p.obj.some(o=>o.resp)],['Actividades',p.obj.some(o=>o.act)],['Derivaciones',p.der.length>0||p.sinDer],['Plazos',!!ok],['Seguimientos',!!p.reev.fecha||p.der.some(d=>d.fecha)],['Evaluación de resultados',p.obj.some(o=>o.ind)]];
+ const byN=NIV.map(([n,l])=>[l,p.obj.filter(o=>o.niv===n&&(o.t||'').trim())]);
+ return `<div class="card noprint"><h2>6. Revisión</h2>
+ <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
+ <div><h3>Checklist antes de firmar ${chip('D')}</h3><ul class="chk">${L.map(([t,v])=>`<li class="${v?'ok':''}">${t}</li>`).join('')}</ul></div>
+ <div><h3>Registro mínimo del plan ${chip('N')}</h3><ul class="chk">${ot13.map(([t,v])=>`<li class="${v?'ok':''}">${t}</li>`).join('')}</ul>
+ ${srcL('N',`El registro del plan contempla al menos “objetivos, responsables, actividades, derivaciones, plazos, seguimientos y evaluaciones de resultados” (${OT13}, p. 65, cita textual).`)}</div></div>
+ <div class="row" style="margin-top:12px"><button class="pri" id="bPrint">Imprimir o guardar en PDF</button><button id="bCopy">Copiar como texto</button></div>
+ <p class="sm">El documento impreso no lleva datos identificables: complete nombre y RUT a mano solo en la copia que se archiva en la ficha clínica.</p></div>
+ <div class="card doc" id="doc">
+ <h2>Plan de intervención MADIS</h2><div class="sm">Código ${esc(p.cod||'—')} · generado ${fdate(iso(new Date()))} con Planes MADIS APS</div>
+ <h3>Identificación (sin datos personales)</h3>
+ <div class="meta"><div><b>Edad al ingreso:</b> ${esc(p.edad)} meses</div><div><b>Receta:</b> ${p.rec?p.rec+' · '+esc(REC[p.rec].n):'—'}</div><div><b>Instrumento:</b> ${esc(p.instr||'—')}</div><div><b>Áreas:</b> ${esc(p.areas.join(', ')||'—')}</div><div><b>Modalidad:</b> ${esc(MODS.find(x=>x[0]===p.mod)?.[1]||'')}</div><div><b>Profesional de referencia:</b> ${esc(p.ref||'—')}</div><div><b>Nombre y RUT:</b> ______________________</div></div>
+ <p><b>Hipótesis diagnóstica:</b> ${esc(p.hip||'—')}</p>
+ <p><b>Ítems PRB presentes:</b> ${p.prb.map((v,i)=>v?i+1:null).filter(Boolean).join(', ')||'ninguno'}</p>
+ <h3>Encuadre</h3>
+ ${ok?`<div class="meta"><div><b>Sesiones:</b> ${e.sesTxt||e.ses}${e.mod==='madid'?' (máximo)':''}</div><div><b>Plazo:</b> ${e.plazo} meses</div><div><b>Inicio:</b> ${fdate(p.inicio)}</div><div><b>Término estimado:</b> ${cal.length?fdate(cal.at(-1).d):'—'}</div></div><p><b>Frecuencia:</b> ${e.frec}. <b>Tipo:</b> ${e.tipo}</p><p class="sm">Fuente: ${e.src}.</p>`:'<p>—</p>'}
+ <h3>Objetivos</h3>
+ <table><tr><th>Nivel · área</th><th>Objetivo</th><th>Actividades</th><th>Responsable</th><th>Frecuencia</th><th>Plazo</th><th>Indicador</th></tr>
+ ${byN.map(([l,os])=>os.map(o=>`<tr><td>${esc(NIVL[o.niv])} · ${esc(AREL[o.area])}</td><td>${esc(o.t)}</td><td>${esc(o.act)}</td><td>${esc(o.resp)}</td><td>${esc(o.frec)}</td><td>${esc(o.plazo)}</td><td>${esc(o.ind)}</td></tr>`).join('')).join('')||'<tr><td colspan="7">—</td></tr>'}</table>
+ <h3>Derivaciones y seguimiento</h3>
+ <table><tr><th>A quién</th><th>Motivo</th><th>Fecha</th><th>Estado</th></tr>${p.der.map(d=>`<tr><td>${esc(d.a)}</td><td>${esc(d.motivo)}</td><td>${fdate(d.fecha)}</td><td>${esc(d.estado)}</td></tr>`).join('')||`<tr><td colspan="4">${p.sinDer?'No requiere derivaciones.':'—'}</td></tr>`}</table>
+ <p><b>Reevaluación o revisión:</b> ${fdate(p.reev.fecha)||'—'} · ${esc(p.reev.instr||'')} · ${esc(p.reev.prof||'')}</p>
+ ${cal.length?`<h3>Calendario de sesiones</h3><table><tr><th>N.º</th><th>Fecha</th><th>Tipo</th><th>Asistió</th></tr>${cal.map(s=>`<tr><td>${s.n}</td><td>${fdate(s.d)}</td><td>${s.tipo}</td><td>☐</td></tr>`).join('')}</table>`:''}
+ <div class="sig"><div>Firma madre, padre o cuidador/a</div><div>Firma profesional de referencia</div><div>Fecha</div></div>
+ <p class="sm" style="margin-top:16px">Encuadre según ${esc(e?e.src:'normativa vigente')}. Calendario y plantilla: propuesta docente (Martínez-Santana, 2026).</p>
+ </div>`;
+}
+document.addEventListener('click',ev=>{
+ if(ev.target.id==='bPrint')window.print();
+ if(ev.target.id==='bCopy'){const t=$('#doc').innerText;navigator.clipboard.writeText(t).then(()=>toast('Plan copiado.'),()=>toast('No se pudo copiar.'))}
+});
+
+function mateo(){const p=newPlan();Object.assign(p,{cod:'EJEMPLO-Mateo',rec:'A',edad:25,mod:'sala',instr:'TEPSI, control de los 24 meses',areas:['Lenguaje'],hip:'Rezago de lenguaje asociado a menor interacción verbal en contexto de turnos de la cuidadora principal y cuidado compartido con la abuela. Caso ficticio.',ref:'Educadora de párvulos',step:3});
+ p.prb[6]=true;p.prb[15]=true;
+ p.obj=[
+  {id:uid(),niv:'I',area:'des',t:'Pide lo que quiere con gesto, seña o palabra.',act:'Elegir entre 2 opciones en comida y juego; esperar 5 segundos; modelar la palabra.',resp:'Madre y abuela a diario; educadora en sala',frec:'Diario en casa; cada sesión en sala',plazo:'8 semanas',ind:'5 peticiones al día en el calendario familiar'},
+  {id:uid(),niv:'I',area:'fun',t:'Se calma con ayuda del adulto, sin pantallas.',act:'Validar, retirar el objeto, esperar la calma.',resp:'Ambas cuidadoras',frec:'Cuando ocurra',plazo:'8 semanas',ind:'Pataletas más breves (registro semanal)'},
+  {id:uid(),niv:'F',area:'bie',t:'La cuidadora principal accede a salud mental APS.',act:'Derivación asistida; horario compatible con turnos.',resp:'Enfermera de cabecera',frec:'Una vez',plazo:'Mes 1',ind:'Ingreso confirmado'},
+  {id:uid(),niv:'F',area:'par',t:'Cuidadores participan en taller Nadie es Perfecto.',act:'Inscripción en el próximo grupo de la comuna.',resp:'Educadora de párvulos',frec:'Semanal, 6 sesiones',plazo:'3 meses',ind:'Asiste a 5 de 6 sesiones'},
+  {id:uid(),niv:'C',area:'fun',t:'Alertas de vulnerabilidad gestionadas en SRDM.',act:'Registro de PRB 7 y 16; aviso a sectorialista.',resp:'Educadora de párvulos',frec:'Una vez y seguimiento mensual',plazo:'Mes 1',ind:'Alertas resueltas o en monitoreo'},
+  {id:uid(),niv:'C',area:'par',t:'Asistencia sostenida al plan pese a la distancia.',act:'Una sesión en posta rural; agendar según barcaza.',resp:'Equipo MADIS',frec:'Según calendario',plazo:'8 semanas',ind:'Asistencia ≥ 80 % (propuesta docente)'}];
+ p.der=[{a:'Salud mental APS',motivo:'PRB 7: Edimburgo alterada',fecha:'',estado:'Pendiente'},{a:'Coordinador/a Comunal ChCC',motivo:'PRB 7 y 16: activar alertas en SRDM',fecha:'',estado:'Pendiente'},{a:'Taller Nadie es Perfecto',motivo:'Competencias parentales',fecha:'',estado:'Pendiente'}];
+ p.reev={fecha:'',instr:'TEPSI',prof:'Enfermera distinta a quien interviene'};
+ return p}
+
+/* ================= programación ================= */
+const PROWS=[
+ ['rez','Normal con rezago (< 4 años)','rezago',0],
+ ['bps','Riesgo biopsicosocial (< 3 años)','bps',0],
+ ['rie0','Riesgo 0-11 meses','riesgo',0],['rie1','Riesgo 12-23 meses','riesgo',1],['rie2','Riesgo 24-59 meses','riesgo',2],
+ ['ret0','Retraso 0-11 meses','retraso',0],['ret1','Retraso 12-23 meses','retraso',1],['ret2','Retraso 24-59 meses','retraso',2],
+ ['ml0','MADID leve 0-12 meses','madL',0],['ml1','MADID leve 1-4 años','madL',1],['mm0','MADID moderado 0-12 meses','madM',0],['mm1','MADID moderado 1-4 años','madM',1]];
+const prow=id=>{const r=S.prog.rows[id]||(S.prog.rows[id]={n:0,s:100,i:0,d:0});return r};
+function perChild(cat,band,mod,P){
+ const e=base(cat,band,mod);if(!e.ok)return null;
+ const ad=num(P.adher)/100;
+ if(e.mod==='madid'){
+  const pr=Math.max(1,num(P.madProfs)),ep=num(P.madEvalProf);
+  const evalSes=1+ep*pr+1; /* etapas 2, 3 y 5 con el niño: cuentan para el máximo (OT MADID p. 60) */
+  const evalH=1+pr+ep*pr+pr+pr; /* horas profesionales etapas 1-5 */
+  const tot=e.ses*num(P.madUso)/100;
+  const intv=Math.max(0,tot-evalSes)*ad;
+  const m1=Math.min(intv,Math.round(e.ses/e.plazo));
+  const ind=m1+(intv-m1)*(1-num(P.madAltG)/100),gru=intv-ind;
+  const hD=ind*num(P.madDur)/60+gru*1/Math.max(1,num(P.madGrupo));
+  return {e,ses:intv+evalSes,ind,gru,hD,hT:0,evalH,h:hD+evalH};
+ }
+ const ses=e.ses*ad;let ind,gru;
+ if(mod==='dom'){ind=ses;gru=0}
+ else if(cat==='normal'){ind=0;gru=ses}
+ else{const forced=Math.min(ses,(e.m1||1)+1);const alt=num(cat==='bps'?P.altB:P.altR)/100;ind=forced+(ses-forced)*alt;gru=ses-ind}
+ const hD=mod==='dom'?ses*1:ind*0.5+gru*1/Math.max(1,num(P.grupo));
+ const hT=mod==='dom'?ses*num(P.trasDom)/60:mod==='itin'?ses*num(P.trasItin)/60:0;
+ return {e,ses,ind,gru,hD,hT,evalH:0,h:hD+hT};
+}
+function progCompute(){
+ const P=S.prog.P,out=[];let tot=0,totS=0,totT=0,nKids=0,def2=0,famMad=0;
+ for(const [id,l,cat,band] of PROWS){
+  const r=prow(id),n=num(r.n);if(!n)continue;nKids+=n;
+  if(cat.startsWith('mad')){const c=perChild(cat,band,'sala',P);famMad+=n;
+   out.push({g:'MADID',l,n,mod:'Presencial (algunas online)',ses:c.ses*n,hD:c.hD*n,hT:0,hE:c.evalH*n,h:c.h*n,src:`${MADID}, Fig. 11 (p. 61), etapas de evaluación (pp. 49-53)`,per:c});continue}
+  const sp={sala:num(r.s),itin:num(r.i),dom:num(r.d)},sum=sp.sala+sp.itin+sp.dom||100;
+  for(const [m,ml] of MODS){const k=n*sp[m]/sum;if(!k)continue;const c=perChild(cat,band,m,P);if(!c)continue;
+   out.push({g:'Sala de estimulación y modalidades',l,n:k,mod:ml,ses:c.ses*k,hD:c.hD*k,hT:c.hT*k,hE:0,h:c.h*k,src:c.e.src,per:c})}
+  if((cat==='riesgo'||cat==='retraso')&&band<2)def2+=n;
+ }
+ const ex=[];
+ if(def2){const v=def2*num(P.vdiDef);ex.push({g:'Prestaciones complementarias',l:'VDI a familias de niños < 2 años con déficit',n:def2,mod:'Domicilio',ses:v,hD:v,hT:v*num(P.trasDom)/60,hE:0,h:v*(1+num(P.trasDom)/60),src:`${CAT}, p. 47-48 (al menos 1 VDI; meta 1,5 por familia; 1 visita por hora + 1 h traslado en alta dispersión)`})}
+ if(num(P.vdiBps)){const v=num(P.vdiBps)*num(P.vdiBpsN);ex.push({g:'Prestaciones complementarias',l:'VDI a familias de niños < 2 años con más de 3 factores de riesgo BPS',n:num(P.vdiBps),mod:'Domicilio',ses:v,hD:v,hT:v*num(P.trasDom)/60,hE:0,h:v*(1+num(P.trasDom)/60),src:`${CAT}, p. 32 (mínimo 1 VDI; 1 h + 1 h traslado según dispersión)`})}
+ if(num(P.pobL1)){const fam=num(P.pobL1)*num(P.metaTall)/100,t=Math.ceil(fam/Math.max(1,num(P.famTall)));
+  ex.push({g:'Prestaciones complementarias',l:'Talleres de promoción temprana del lenguaje (< 1 año)',n:fam,mod:'Grupal',ses:t,hD:t,hT:0,hE:0,h:t,src:`${CAT}, p. 36 (1 taller por hora, 2 a 4 familias, 1 sesión; meta 25 %)`});
+  ex.push({g:'Prestaciones complementarias',l:'Talleres de promoción temprana del desarrollo motor (< 1 año)',n:fam,mod:'Grupal',ses:t,hD:t,hT:0,hE:0,h:t,src:`${CAT}, p. 37 (1 taller por hora, 2 a 4 familias, 1 sesión; meta 25 %)`})}
+ if(num(P.pobL5)){const fam=num(P.pobL5)*num(P.metaNEP)/100,g=Math.ceil(fam/Math.max(1,num(P.partNEP))),s=g*num(P.sesNEP),h=s*2*num(P.facNEP);
+  ex.push({g:'Prestaciones complementarias',l:'Taller Nadie es Perfecto (< 5 años)',n:fam,mod:`${g} grupo(s)`,ses:s,hD:h,hT:0,hE:0,h,src:`${CAT}, p. 33 (2 horas por sesión; meta 10 %); ${NEPM}, p. 12 (6 a 8 sesiones)`})}
+ if(famMad){const g=Math.ceil(famMad/Math.max(1,num(P.madFam))),s=g*4,h=s*1.5;
+  ex.push({g:'Prestaciones complementarias',l:'Talleres de apoyo parental MADID',n:famMad,mod:`${g} grupo(s)`,ses:s,hD:h,hT:0,hE:0,h,src:`${MADID}, p. 63 (grupo cerrado de 6-8 personas, 4 sesiones, 60-90 min)`})}
+ const all=out.concat(ex);for(const x of all){tot+=x.h;totS+=x.ses;totT+=x.hT}
+ const hd=tot/(num(P.dias)||220);
+ return {rows:all,tot,totS,totT,nKids,hd,jo:hd/(num(P.hdj)||8.05)};
+}
+function rProg(){
+ const P=S.prog.P,C=progCompute();
+ kp([[f0(C.nKids),'ingresos esperados en el año'],[f0(C.totS),'sesiones programadas'],[f0(C.tot),'horas profesionales al año'],[f0(C.totT),'horas de traslado incluidas'],[f2(C.jo),'jornadas equivalentes (44 h)']]);
+ const pi=(k,l,st='any',cls='')=>`<label class="f">${l}<input type="number" min="0" step="${st}" data-pp="${k}" value="${esc(P[k])}" class="${cls}"></label>`;
+ const gr={};for(const r of C.rows)(gr[r.g]??=[]).push(r);
+ view.innerHTML=`
+ <div class="card"><h2>Programación anual MADIS</h2>
+ <div class="grid"><label class="f">Establecimiento o comuna<input data-pg="nom" value="${esc(S.prog.nom)}"></label><label class="f">Año de programación<input type="number" data-pg="anio" value="${esc(S.prog.anio)}"></label></div>
+ ${srcL('N',`Sesiones por niño según categoría, edad y modalidad: ${OT13}, pp. 53-54; ${CAT}, Componente V; ${MADID}, Fig. 11.`)}
+ ${srcL('I','Las horas se calculan con el n.º de sesiones normativo completo por cada niño que ingresa. Para estimar los ingresos, use el REM A03/A05 y el SRDM del año anterior.')}
+ </div>
+ <details class="blk" open><summary><h2>1. Ingresos esperados y modalidad</h2><span class="sm">N.º de niños que ingresarán en el año y % por modalidad</span></summary><div class="in scroll">
+ <table><tr><th>Categoría</th><th class="n">Ingresos/año</th><th class="n">% sala</th><th class="n">% itinerante</th><th class="n">% domicilio</th><th>Sesiones y plazo por niño (sala · itin. · dom.)</th></tr>
+ ${PROWS.map(([id,l,cat,band])=>{const r=prow(id),mad=cat.startsWith('mad');const t=mad?`${base(cat,band,'sala').ses} máx. · ${base(cat,band,'sala').plazo} meses`:MODS.map(([m])=>{const e=base(cat,band,m);return e.ok?`${e.ses}/${e.plazo}m`:'—'}).join(' · ');
+  const s=num(r.s)+num(r.i)+num(r.d);
+  return `<tr><td>${l}</td><td><input type="number" min="0" step="1" data-pr="${id}.n" value="${esc(r.n)}" style="width:90px"></td>${mad?'<td colspan="3" class="sm">Presencial con algunas sesiones online</td>':['s','i','d'].map(k=>`<td><input type="number" min="0" max="100" step="5" data-pr="${id}.${k}" value="${esc(r[k])}" style="width:76px" class="${s!==100&&num(r.n)?'need':''}"></td>`).join('')}<td class="sm">${t}</td></tr>`}).join('')}</table>
+ <p class="sm">Si los % no suman 100 se reparten proporcionalmente.</p></div></details>
+ <details class="blk"><summary><h2>2. Parámetros</h2><span class="sm">Valores locales y supuestos de cálculo, todos editables</span></summary><div class="in">
+ <h3>Sala, itinerante y domicilio</h3><div class="grid">
+  ${pi('grupo','Niños por sesión grupal')}${pi('altR','% individuales en sesiones alternadas (rezago, riesgo, retraso)')}${pi('altB','% individuales en sesiones intermedias (riesgo BPS)')}${pi('trasDom','Traslado por atención en domicilio (min, ida y vuelta)')}${pi('trasItin','Traslado por sesión itinerante (min)')}${pi('adher','% de sesiones que se espera realizar')}</div>
+ ${srcL('N','Rendimiento: individual 2 por hora; grupal 1 por hora; domicilio 1 por hora (OT 2013, pp. 53-54). VDI: 1 hora más 1 hora de traslado en alta dispersión (Catálogo, pp. 32 y 47).')}
+ ${srcL('I','Grupal «1 por hora» se interpreta como 1 hora profesional por sesión grupal, repartida entre los niños del grupo (2 a 4 niños según OT MADID, p. 62). Las sesiones forzadas como individuales son el primer mes de riesgo y retraso (o la primera sesión) y la última.')}
+ ${srcL('D','Riesgo BPS: 0 % de individuales en sesiones intermedias, porque el Catálogo recomienda que sean grupales (nota 17). Rezago, riesgo y retraso: 50 % al alternar.')}
+ <h3>MADID</h3><div class="grid">${pi('madDur','Duración sesión individual (min)')}${pi('madGrupo','Niños por sesión grupal')}${pi('madAltG','% grupales después del primer mes')}${pi('madProfs','Profesionales por niño (dupla = 2, tríada = 3)')}${pi('madEvalProf','Sesiones de evaluación por profesional (etapa 3)')}${pi('madUso','% del máximo de sesiones que se programa')}${pi('madFam','Familias por taller parental')}</div>
+ ${srcL('N','Individual 45-60 min; grupal 60 min; taller parental 4 sesiones de 60-90 min en grupo de 6-8; etapas de evaluación 1 + 1 + 2-3 por profesional + 1 + 1 (OT MADID, pp. 49-53, 61-63). Las sesiones desde la etapa 2 cuentan para el máximo (p. 60).')}
+ ${srcL('I','Etapas 2, 4 y 5 se cuentan con todos los profesionales del niño; cada sesión de ejecución, con un profesional. La ejecución = máximo − sesiones de evaluación con el niño (etapas 2, 3 y 5).')}
+ <h3>Prestaciones complementarias</h3><div class="grid">${pi('vdiDef','VDI por familia de niño < 2 años con déficit')}${pi('vdiBps','Niños < 2 años con más de 3 factores de riesgo BPS','1')}${pi('vdiBpsN','VDI por familia (riesgo BPS)')}${pi('pobL1','Población bajo control < 1 año','1')}${pi('metaTall','% meta talleres de promoción')}${pi('famTall','Familias por taller de promoción (2 a 4)')}${pi('pobL5','Población bajo control < 5 años','1')}${pi('metaNEP','% meta Nadie es Perfecto')}${pi('partNEP','Participantes por grupo NEP (6 a 12)')}${pi('sesNEP','Sesiones por taller NEP (6 a 8)')}${pi('facNEP','Facilitadores por sesión NEP')}</div>
+ ${srcL('N','Metas: VDI déficit 1,5 por familia; talleres de promoción 25 %; NEP 10 % (Catálogo, pp. 33, 36-37, 48). NEP 2 horas por sesión (Catálogo, p. 33); 6 a 8 sesiones (Manual NEP, p. 12); grupos de 6 a 12 (Manual NEP).')}
+ ${srcL('D','2 facilitadores por sesión NEP (co-facilitación descrita en el Manual NEP). La VDI de déficit se aplica a los tramos 0-11 y 12-23 meses de riesgo y retraso.')}
+ <h3>Jornada</h3><div class="grid">${pi('dias','Días hábiles al año')}${pi('hdj','Horas por día de una jornada de 44 h')}</div>
+ ${srcL('L','Mismos parámetros de la calculadora de programación NANEAS (220 días; 8,05 h por día): jornadas = horas al año ÷ días ÷ horas por día.')}
+ </div></details>
+ <details class="blk" open><summary><h2>3. Resultado</h2><span class="sm">${esc(S.prog.nom||'Sin nombre')} · ${esc(S.prog.anio)}</span></summary><div class="in scroll">
+ ${C.rows.length?`<table><tr><th>Prestación</th><th>Modalidad</th><th class="n">Niños / familias</th><th class="n">Sesiones</th><th class="n">h atención</th><th class="n">h evaluación MADID</th><th class="n">h traslado</th><th class="n">Horas/año</th></tr>
+ ${Object.entries(gr).map(([g,rs])=>`<tr class="tot"><td colspan="8">${g}</td></tr>`+rs.map(r=>`<tr><td>${esc(r.l)}<div class="src">${chip('N')}${esc(r.src)}</div></td><td>${esc(r.mod)}</td><td class="n">${f1(r.n)}</td><td class="n">${f0(r.ses)}</td><td class="n">${f1(r.hD)}</td><td class="n">${r.hE?f1(r.hE):'—'}</td><td class="n">${r.hT?f1(r.hT):'—'}</td><td class="n h">${f1(r.h)}</td></tr>`).join('')).join('')}
+ <tr class="tot"><td>Total</td><td></td><td></td><td class="n">${f0(C.totS)}</td><td></td><td></td><td class="n">${f1(C.totT)}</td><td class="n">${f1(C.tot)}</td></tr></table>
+ <p class="sm">Horas por día hábil: ${f2(C.hd)} · jornadas equivalentes de 44 h: ${f2(C.jo)}. No incluye gestión, reuniones de red, registro en SRDM ni capacitación: agréguelos en la programación del establecimiento.</p>
+ <div class="row"><button class="pri" id="pX">Descargar Excel</button><button id="pC">Copiar tabla</button></div>`:'<p class="sm">Ingrese el n.º de ingresos esperados en el bloque 1 para ver el cálculo.</p>'}
+ </div></details>`;
+ view.querySelectorAll('[data-pr]').forEach(el=>el.addEventListener('change',()=>{const [id,k]=el.dataset.pr.split('.');prow(id)[k]=el.value;save();render()}));
+ view.querySelectorAll('[data-pp]').forEach(el=>el.addEventListener('change',()=>{P[el.dataset.pp]=el.value;save();render()}));
+ view.querySelectorAll('[data-pg]').forEach(el=>el.addEventListener('change',()=>{S.prog[el.dataset.pg]=el.value;save();render()}));
+ const x=$('#pX');if(x)x.onclick=()=>xlsx(C);
+ const c=$('#pC');if(c)c.onclick=()=>navigator.clipboard.writeText(progAoa(C).map(r=>r.join('\t')).join('\n')).then(()=>toast('Tabla copiada: pégala en Excel.'),()=>toast('No se pudo copiar.'));
+}
+function progAoa(C){return [['Programación MADIS',S.prog.nom,S.prog.anio],[],['Grupo','Prestación','Modalidad','Niños/familias','Sesiones','h atención','h evaluación MADID','h traslado','Horas/año','Fuente'],...C.rows.map(r=>[r.g,r.l,r.mod,Math.round(r.n*10)/10,Math.round(r.ses),Math.round(r.hD*10)/10,Math.round(r.hE*10)/10,Math.round(r.hT*10)/10,Math.round(r.h*10)/10,r.src]),[],['Total','','','',Math.round(C.totS),'','',Math.round(C.totT*10)/10,Math.round(C.tot*10)/10],['Jornadas equivalentes 44 h',Math.round(C.jo*100)/100]]}
+function loadX(){return new Promise((ok,no)=>{if(window.XLSX)return ok();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+async function xlsx(C){toast('Preparando el libro…');try{await loadX()}catch(_){toast('No se pudo cargar el generador de Excel. Usa «Copiar tabla».');return}
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(progAoa(C)),'Programación');
+ const P=S.prog.P;XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Parámetro','Valor'],...Object.entries(P)]),'Parámetros');
+ XLSX.writeFile(wb,`programacion_MADIS_${S.prog.anio}.xlsx`)}
+
+/* ================= canasta ================= */
+function rCanasta(){
+ kp([['5','prestaciones de sala y domicilio en el Componente V'],['2 x h','rendimiento sala de estimulación'],['60 %','meta ingreso rezago'],['80 %','meta ingreso déficit']]);
+ const R=[
+  ['Taller de promoción temprana del desarrollo del lenguaje','Niños < 1 año y su cuidador/a','1 taller por hora; 2 a 4 familias; 1 sola sesión','Profesional de sala de estimulación','25 % de < 1 año bajo control','p. 36'],
+  ['Taller de promoción temprana del desarrollo motor','Niños < 1 año y su cuidador/a','1 taller por hora; 2 a 4 familias; 1 sola sesión','Profesional de sala de estimulación','25 % de < 1 año bajo control','p. 37'],
+  ['Atención en sala de niño/a < 3 años con riesgo biopsicosocial','100 % de < 3 años con factores de riesgo BPS detectados en control','2 por hora; plan de 5 sesiones; 1ª y última personalizadas y presenciales; resto se recomienda grupal','Educador/a de párvulos, diferencial u otro profesional competente','60 % ingresa a sala','pp. 39-41'],
+  ['Atención en sala de niño/a normal con rezago','100 % de < 4 años con resultado normal con rezago','2 por hora; plan de 5 sesiones; 1ª y última personalizadas y presenciales; derivar a reevaluación del DSM','Educador/a de párvulos, diferencial u otro profesional competente','60 % ingresa; 50 % recupera normal','pp. 42-43'],
+  ['Atención en sala de niño/a < 5 años con déficit (riesgo y retraso)','100 % de < 4 años con déficit','2 por hora; plan según OT MADI; 1ª y última siempre personalizadas y presenciales; derivar a reevaluación','Educador/a de párvulos, TO, kinesiólogo/a u otro profesional competente','80 % ingresa; 40 % recupera normal o rezago; 80 % recupera en 7-11 meses','pp. 44-46'],
+  ['VDI a familias de niños < 2 años con déficit','Familias de < 2 años con déficit','1 visita por hora + 1 hora de traslado en alta dispersión; al menos 1 VDI','1 hora profesional de sala por visita','1,5 VDI promedio por familia','pp. 47-48'],
+  ['VDI a familias de niños < 2 años con riesgo biopsicosocial','100 % hasta 24 meses con más de 3 factores de riesgo','1 h de VDI + 1 h de traslado según dispersión; mínimo 1 VDI','Todo el equipo de salud','—','p. 32'],
+  ['Taller Nadie es Perfecto','65 % de población bajo control < 5 años','2 horas por sesión de taller','Todo el equipo (facilitador entrenado y certificado)','10 % de padres de < 5 años; 3,4 talleres por facilitador activo','pp. 33-34']];
+ view.innerHTML=`<div class="card"><h2>Canasta de prestaciones MADIS · Catálogo ChCC 2024-2025</h2>
+ ${srcL('N',`Paráfrasis de ${CAT}, Componente V (Atención de niños y niñas en situación de vulnerabilidad, rezago y déficit en su desarrollo integral) y prestaciones relacionadas del PADBP. Páginas según la numeración impresa del Catálogo.`)}
+ <div class="scroll"><table style="margin-top:10px"><tr><th>Prestación</th><th>Población objetivo</th><th>Rendimiento y condiciones</th><th>Recurso humano</th><th>Meta</th><th>Pág.</th></tr>
+ ${R.map(r=>`<tr>${r.map((c,i)=>`<td${i===0?' class="h"':''}>${esc(c)}</td>`).join('')}</tr>`).join('')}</table></div>
+ <h3>Registro en SRDM al egreso</h3>
+ ${srcL('N','Seleccionar en término de tratamiento “cumplimiento del plan de intervención” y luego “informar reevaluación” (Catálogo, Componente V, p. 46, cita textual).')}
+ </div>
+ <div class="card"><h2>Concentración por modalidad · OT 2013</h2>
+ <div class="scroll"><table><tr><th>Modalidad</th><th>Categoría</th><th>Sesiones</th><th>Plazo máximo</th><th>Frecuencia</th><th>Rendimiento</th></tr>
+ ${[['Sala','Normal','1 a 3','1-3 meses','1 o 2 al mes','Grupal 1 por hora'],['Sala','Rezago / riesgo BPS','5','2 meses','2 a 4 al mes','Ind. 2 por hora; grupal 1 por hora'],['Sala','Riesgo','8 · 10 · 14','2 · 3 · 4 meses','Mes 1 y 2: 1/semana; luego 2 al mes','Ind. 2 por hora; grupal 1 por hora'],['Sala','Retraso','12 · 16 · 20','2 · 4 · 6 meses','Mes 1: 2/semana; mes 2: 1/semana; luego 2 al mes','Ind. 2 por hora; grupal 1 por hora'],['Itinerante','Normal','1 a 3','3 meses','1 a 2 al mes','1 por hora'],['Itinerante','Rezago / riesgo BPS','5','3 meses','2 a 4 al mes','Ind. 2 por hora; grupal 1 por hora'],['Itinerante','Riesgo','10','5 meses','2 a 4 al mes','Ind. 2 por hora; grupal 1 por hora'],['Itinerante','Retraso','20','5 meses','4 a 8 al mes','Ind. 2 por hora; grupal 1 por hora'],['Domicilio','Rezago / riesgo BPS','5','2 meses','2 a 4 al mes','1 por hora'],['Domicilio','Riesgo','10','3 meses','4 a 8 al mes','1 por hora'],['Domicilio','Retraso','20','5 meses','4 a 8 al mes','1 por hora']].map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>
+ ${srcL('N',`${OT13}, cap. IV, pp. 53-54. Sala riesgo y retraso: valores para 0-11 · 12-23 · 24-59 meses. Domicilio: no corresponde para categoría normal.`)}
+ <h3>MADID · Fig. 11</h3>
+ <div class="scroll"><table><tr><th></th><th>Leve</th><th>Moderada</th></tr><tr><td>Plazo máximo</td><td>0-12 m: 3 meses · 1-4 a: 6 meses</td><td>0-12 m: 5 meses · 1-4 a: 6 meses</td></tr><tr><td>Sesiones máximas</td><td>0-12 m: 24 · 1-4 a: 48</td><td>0-12 m: 60 · 1-4 a: 72</td></tr><tr><td>Frecuencia</td><td>1-2 por semana</td><td>Al menos 2 por semana</td></tr><tr><td>Modalidad</td><td>Mes 1 individual, luego intercalar grupal</td><td>Mes 1 individual, luego evaluar grupal</td></tr><tr><td>Rendimiento</td><td colspan="2">Individual 45-60 min por profesional · grupal 60 min · taller parental 60-90 min</td></tr></table></div>
+ ${srcL('N',`${MADID}, Fig. 11, p. 61.`)}
+ </div>`;
+}
+
+/* ================= reglas y fuentes ================= */
+function rFuentes(){
+ kp([['4','tipos de valor'],['7','documentos de referencia']]);
+ view.innerHTML=`<div class="card"><h2>Cómo se calcula</h2>${howHTML()}</div>`;
+}
+function howHTML(){return `
+ <h3>Plan de intervención</h3>
+ <ul>
+ <li>${chip('N')} N.º de sesiones, plazo, frecuencia, tipo y rendimiento salen de los cuadros administrativos de la OT 2013 (pp. 53-54) para sala, itinerante y domicilio, y de la Fig. 11 de la OT MADID (p. 61) para discapacidad. Rezago y riesgo biopsicosocial: plan de 5 sesiones con la primera y la última presenciales e individuales (Catálogo, Componente V).</li>
+ <li>${chip('N')} TEA con sospecha usa la categoría del DSM; TEA con diagnóstico y síndrome de Down usan MADID si el funcionamiento es leve o moderado (OT MADID, p. 42); severo o NANEAS de mediana o alta complejidad queda excluido (p. 43).</li>
+ <li>${chip('N')} Matriz de objetivos de la OT MADID §3.1: los 3 niveles y al menos 1 objetivo en cada una de las 4 áreas.</li>
+ <li>${chip('N')} Registro mínimo de la OT 2013 (p. 65): objetivos, responsables, actividades, derivaciones, plazos, seguimientos y evaluación de resultados.</li>
+ <li>${chip('D')} Calendario: riesgo y retraso siguen el patrón mensual de la OT 2013; rezago y riesgo BPS en sala, cada 2 semanas; itinerante, domicilio y MADID, repartidas en forma pareja en el plazo. Fines de semana se corren al lunes. Reevaluación sugerida 2 semanas después de la última sesión.</li>
+ <li>${chip('D')} Acciones en MADIS y en la red por cada ítem de la PRB, ejemplos de objetivos y checklist de 11 puntos: guía «Receta y mapa de acción».</li>
+ </ul>
+ <h3>Programación</h3>
+ <ul>
+ <li>Horas de sala e itinerante = sesiones individuales × 0,5 h + sesiones grupales × 1 h ÷ niños por grupo. Domicilio = sesiones × 1 h + traslado. Itinerante suma traslado por sesión.</li>
+ <li>MADID = sesiones de ejecución (máximo × % programado − sesiones de evaluación con el niño) × duración, más horas de evaluación de las 5 etapas, más talleres parentales.</li>
+ <li>Prestaciones complementarias: VDI de déficit y de riesgo BPS, talleres de promoción del lenguaje y motor, Nadie es Perfecto.</li>
+ <li>Jornadas equivalentes = horas al año ÷ días hábiles ÷ horas por día.</li>
+ </ul>
+ <p class="sm">Los supuestos marcados ${chip('I')} aparecen junto a cada parámetro. Todos los valores normativos son paráfrasis; las citas textuales van entre comillas con su página.</p>`}
+
+/* ================= exportar / respaldo ================= */
+const dlg=$('#dlg'),dbox=$('#dbox');
+const open=h=>{dbox.innerHTML=`<button class="x" id="dx" aria-label="Cerrar">✕</button>`+h;dlg.classList.add('on');$('#dx').onclick=close};
+const close=()=>dlg.classList.remove('on');
+dlg.addEventListener('click',e=>{if(e.target===dlg)close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+function ask(msg,fn){open(`<h2>Confirmar</h2><p>${esc(msg)}</p><div class="row"><button class="pri" id="ay">Sí</button><button id="an">Cancelar</button></div>`);$('#ay').onclick=()=>{close();fn()};$('#an').onclick=close}
+$('#bHow').onclick=()=>open(`<h2>Cómo se calcula</h2>${howHTML()}`);
+$('#bExp').onclick=()=>{
+ open(`<h2>Exportar y respaldar</h2>
+ <p class="sm">Los datos viven solo en este navegador. Descarga un respaldo para cambiar de equipo o compartir la programación con tu equipo. Los planes no deben contener datos identificables.</p>
+ <div class="row"><button class="pri" id="eJ">Descargar respaldo .json</button><button id="eC">Copiar código de respaldo</button>${S.view==='prog'?'<button id="eX">Excel de la programación</button>':''}</div>
+ <h3>Restaurar o importar</h3><input type="file" id="fi" accept=".json,application/json"><textarea id="ta" placeholder="Pega aquí el código de respaldo"></textarea>
+ <div class="row" style="margin-top:8px"><button id="iAdd">Agregar planes</button><button id="iRep">Reemplazar todo</button></div>
+ <h3>Borrar</h3><button id="eDel">Borrar todos los datos de este navegador</button>`);
+ $('#eJ').onclick=()=>{const b=new Blob([JSON.stringify(S)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`planes_MADIS_${iso(new Date())}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+ $('#eC').onclick=()=>navigator.clipboard.writeText(JSON.stringify(S)).then(()=>toast('Código copiado.'),()=>{$('#ta').value=JSON.stringify(S);$('#ta').select();toast('Selecciona y copia con Ctrl+C.')});
+ const ex=$('#eX');if(ex)ex.onclick=()=>xlsx(progCompute());
+ $('#fi').onchange=async ev=>{const f=ev.target.files[0];if(f)$('#ta').value=await f.text()};
+ const imp=mode=>{let d;try{d=JSON.parse($('#ta').value)}catch(_){toast('El código no es válido.');return}
+  if(!d||!Array.isArray(d.plans)){toast('No se encontraron planes en el respaldo.');return}
+  d.plans.forEach(p=>p.id=uid());
+  if(mode==='rep'){S={v:1,plans:d.plans,act:null,view:'planes',prog:Object.assign(newProg(),d.prog||{})}}else{S.plans.push(...d.plans);if(d.prog&&!Object.values(S.prog.rows).some(r=>num(r.n)))S.prog=Object.assign(newProg(),d.prog)}
+  save();close();render();toast('Respaldo importado.')};
+ $('#iAdd').onclick=()=>imp('add');$('#iRep').onclick=()=>ask('¿Reemplazar todos los datos actuales por el respaldo?',()=>imp('rep'));
+ $('#eDel').onclick=()=>ask('¿Borrar todos los planes y la programación de este navegador?',()=>{S={v:1,plans:[],act:null,view:'inicio',prog:newProg()};save();render()});
+};
+
+render();
+}
+</script>
+</body>
+</html>
